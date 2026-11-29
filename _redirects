@@ -28,6 +28,7 @@
 /changelog/ / 301
 /changelog / 301
 
-# held/ is kept in the repository but is not published: anything under /held/ answers with the 404 page.
-/held /404.html 404
-/held/* /404.html 404
+# held/ is kept in the repository but is not published, and the site has no build step, so this is what keeps it from being served:
+# anything under /held/ goes to the home page. (Pages redirects take only 200 or 3xx, so a 404 answer is not possible here.)
+/held / 302
+/held/* / 302

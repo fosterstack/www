@@ -32,7 +32,7 @@ the `ALLOW_PATTERNS` array in that script.
 
 Pages the owner has not read yet are kept in `held/`, one folder per page with its `index.html`, and
 are not published: they are out of `sitemap.xml`, `llms.txt`, the navigation and every link on a
-published page, and `_redirects` answers anything under `/held/` with the 404 page. The site has no build
+published page, and `_redirects` sends anything under `/held/` to the home page. The site has no build
 step (the output directory is `/`), so the `_redirects` rule is the only thing that keeps the folder from
 being served. To publish a held page, move its folder back to the repository root, add it to the sitemap and
 `llms.txt`, link it from the home page, and put its redirects from `held/redirects.txt` back into `_redirects`.
