@@ -112,7 +112,7 @@
   <p>The Gradle and Maven protocols stay as they are. Every <code>FSCACHE_*</code> setting you use today keeps its meaning.</p>
   <p>One limit is not new. Since 0.2.2, a request with more than 500 header values is rejected with 431 (Request Header Fields Too Large), because of Go 1.27. Gradle and Maven send far fewer.</p>
   <h2>Kept patched</h2>
-  <p>We keep FosterStack Cache patched. The server does not update itself, so watch the repository's releases on GitHub. Our target for vulnerable dependencies is 48 hours from disclosure; <a href="https://github.com/fosterstack/cache/blob/main/SECURITY.md">the scope is in our security policy</a>.</p>
+  <p>We keep FosterStack Cache patched. The server does not update itself, so watch the repository's releases on GitHub. See <a href="/security/">our published security response targets</a>.</p>
   <h2>How the release is built</h2>
   <p>This section is for your security reviewer. It describes how the release is built and signed, step by step. In short: every stage is signed, and everything is verified together at release.</p>
   <p>The image is built from signed packages, with no base image. Each build runs as its own job on a fresh GitHub-hosted machine, which is then discarded. The build signs its packages with a key that is not secret. The release job re-signs them with the release key and signs the images with it. The release key is held in a cloud key service. The release job is handed no package or image from the independent rebuild, only its records and the comparison result. Signing jobs sign the records and the provenance with the same key. A separate job, with no secrets and no permission to publish, compares the build and the rebuild.</p>
