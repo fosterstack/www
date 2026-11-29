@@ -100,35 +100,20 @@
   <p class="muted-note">Source: the vendor's <a href="https://docs.develocity.ai/bcn/21.2/">official notice</a>.</p>
 
   <h2>What keeps working</h2>
-  <p>What happens to a node you already run is for the vendor to say, so read their notice. What holds for any build cache: if it is slow, empty or down, the worst case is a slower build, not a wrong one.</p>
-  <p>What changes is that the vendor says it will no longer support it.</p>
+  <p>You may be wondering whether your builds break on January 1. What happens to a node you already run is for the vendor to say, so read their notice. What holds for any build cache is that if it is slow, empty or down, the worst case is a slower build, not a wrong one. What changes is that the vendor says it will no longer support the node, so any problem with it becomes yours to solve.</p>
 
   <h2>Your three options</h2>
   <div class="cards">
-    <div class="card"><h3>1. Stay on the old node - it costs nothing, but keeping it and keeping it safe is on you.</h3></div>
+    <div class="card"><h3>1. Stay on the old node</h3><p>It costs nothing, but keeping it running and keeping it safe is on you.</p></div>
     <div class="card"><h3>2. Move to the vendor's paid platform</h3><p>Check the vendor's own notice, linked above, for what it offers and what it costs.</p></div>
     <div class="card"><h3>3. Self-host a replacement</h3><p>Same protocol, your servers, no subscription. FosterStack Cache is one such replacement.</p></div>
   </div>
 
   <h2>What FosterStack Cache is today</h2>
-  <ul class="trust">
-    <li>A self-hosted remote build cache for Gradle. It speaks Gradle's own <code>HttpBuildCache</code> protocol, so moving is mostly a URL change.</li>
-    <li>Maven too, through the Apache Maven Build Cache Extension.</li>
-    <li>MIT licensed. One static binary or one container image on GitHub's registry.</li>
-    <li>Releases are signed, and the evidence (SBOM, build provenance, vulnerability statements) is public.</li>
-  </ul>
-  <p>Everything you can download today is the free core.</p>
+  <p>If you pick the third option, you want a replacement that is a small change from what you have. FosterStack Cache is a self-hosted remote build cache for Gradle. It speaks Gradle's own <code>HttpBuildCache</code> protocol, so moving is mostly a URL change. It works with Maven too, through the Apache Maven Build Cache Extension. It is MIT licensed and comes as one static binary or one container image on GitHub's registry. Releases are signed, and the evidence (SBOM, build provenance, vulnerability statements) is public. Everything you can download today is the free core.</p>
 
-  <h2>More than kept patched.</h2>
-  <ul class="trust">
-    <li>Signed releases you can verify in minutes.</li>
-    <li>Build record, parts list (SBOM) and vulnerability statements published with every release.</li>
-    <li>Two different scanners, with different vulnerability databases, check each release candidate before it ships, and the current release's images are scanned again every day.</li>
-    <li>Images assembled twice on separate machines; the results must match.</li>
-    <li>Minimal image, with one static program and no shell. No telemetry. FIPS variant available.</li>
-    <li>Published security response targets for vulnerable dependencies (<a href="/security/">see the security page</a>).</li>
-  </ul>
-  <p><a href="/how-we-build/">How we build</a> · <a href="/security/">Security policy</a> · <a href="/verify-a-release/">Verify a release</a></p>
+  <h2>What you get beyond patches</h2>
+  <p>Staying patched is the minimum, so here is what else comes with every release. You can verify the signed release in minutes, and the build record, the parts list (SBOM) and our vulnerability statements are published with it. Two independent scanners, with different vulnerability databases, check each release candidate before it ships, and the current release's images are scanned again every day. The image is assembled twice on fresh machines and the results must match, it is minimal with one static program and no shell, and it sends no telemetry. A FIPS variant is available. Our security response targets are on <a href="/security/">the security page</a>, and <a href="/verify-a-release/">Verify a release</a> has the commands.</p>
 
   <h2 id="build-cache-node-faq">Build Cache Node replacement: questions and answers</h2>
 
@@ -160,13 +145,13 @@
   <p>No. The server sends no telemetry and needs no connection to FosterStack. It can run on a network with no route to the internet; see the <a href="https://github.com/fosterstack/cache/blob/main/docs/offline-install.md">disconnected network guide</a>.</p>
 
   <h3>Can it store its data in S3 or other object storage?</h3>
-  <p>No. It stores cache entries on a local file system volume, with a small index file beside them. It runs as a single instance, so object storage is not used or supported today. Size the volume from the cache size cap. See <a href="/build-cache-server-sizing/">server sizing</a>.</p>
+  <p>No. It stores cache entries on a local file system volume, with a small index file beside them. It runs as a single instance, so object storage is not used or supported today. Size the volume from the cache size cap.</p>
 
   <h3>Can I run it on Kubernetes?</h3>
   <p>Yes, with plain manifests in the <a href="https://github.com/fosterstack/cache/blob/main/docs/kubernetes.md">Kubernetes guide</a>. There is no Helm chart.</p>
 
   <h3>Does it work with Jenkins and other CI?</h3>
-  <p>It is a plain web server, so any runner that can reach it can use it. See <a href="/jenkins-ci-build-cache/">Jenkins and CI build cache</a>.</p>
+  <p>Yes. It is a plain web server, so any runner that can reach it can use it, whether that is Jenkins, GitHub Actions or GitLab.</p>
 
   <h3>Where do I report a problem or ask for something?</h3>
   <p>Open an issue on <a href="https://github.com/fosterstack/cache/issues">GitHub</a>. There is no signup, form or mailing list.</p>
@@ -186,7 +171,7 @@
     of the documented remote build cache HTTP protocol. Apache Maven is a trademark of the
     Apache Software Foundation; the Maven Build Cache Extension is Apache's project, not
     ours.</p>
-    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="/regulated/">For regulated markets</a> · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
+    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
   </div>
 </footer>
 </body>

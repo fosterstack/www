@@ -96,32 +96,32 @@
   <h1>FosterStack Cache FAQ</h1>
   <p class="lede">Short answers, each with a link to the page that has the detail.</p>
   <h2>What is FosterStack Cache?</h2>
-  <p>A self-hosted remote build cache for Gradle, and for Maven through the Apache Maven Build Cache Extension. It ships as one static binary (a single file with nothing else to install) or a distroless container image (an image with no shell and no package manager). Both are under the MIT licence. See the <a href="/first-15-minutes-build-cache/">first 15 minutes</a>.</p>
+  <p>If your builds repeat work that CI or a teammate already did, a remote build cache lets them reuse it. FosterStack Cache is a self-hosted remote build cache for Gradle, and for Maven through the Apache Maven Build Cache Extension. It ships as one static binary (a single file with nothing else to install) or a distroless container image (an image with no shell and no package manager), both under the MIT licence. To try it, start with the <a href="/first-15-minutes-build-cache/">first 15 minutes</a>.</p>
   <h2>Which Gradle and Maven setups does it work with?</h2>
-  <p>Gradle talks to it with its normal remote build cache setting, so the change is mostly a URL. Maven works through Apache's Build Cache Extension. Our CI builds a real multi-module project with each and checks that the second build restores from the remote cache. See <a href="/maven-remote-build-cache-setup/">Maven setup</a> and <a href="/github-actions-remote-build-cache/">GitHub Actions</a>.</p>
+  <p>You want to know it fits what you already run. Gradle talks to it with its normal remote build cache setting, so the change is mostly a URL. Maven works through Apache's Build Cache Extension. Before every release, acceptance tests build a real multi-module project with each tool and check that the second build restores from the remote cache.</p>
   <h2>Does it work with Jenkins and other CI systems?</h2>
-  <p>Any runner that can reach the server can use it. It is a plain web server. See <a href="/jenkins-ci-build-cache/">Jenkins and CI build cache</a>.</p>
+  <p>Yes. It is a plain web server, so any runner that can reach it can use it, whether that is Jenkins, GitHub Actions or GitLab.</p>
   <h2>How do I move from the free Build Cache Node?</h2>
-  <p>Start the new server empty and point your builds at it. A build cache only holds results your build can rebuild, so there is nothing to copy. See the <a href="/migrate-build-cache-node/">migration guide</a> and <a href="/build-cache-node-end-of-life/">what the end of life means</a>.</p>
+  <p>The Build Cache Node is going away, and you want the move to be small. A build cache only holds results your build can rebuild, so there is nothing to copy: start the new server empty and point your builds at it. The <a href="/migrate-build-cache-node/">migration guide</a> has the steps, and <a href="/build-cache-node-end-of-life/">the end of life page</a> explains what the change means for you.</p>
   <h2>Is it free?</h2>
-  <p>Yes. Everything you can download today is the free MIT core, including eviction, size limits and metrics. The paid tiers are described, not sold. They are not built, and checkout is not open. See <a href="/pricing/">pricing</a>.</p>
+  <p>Yes. Everything you can download today is the free MIT core, including eviction, size limits and metrics. The paid tiers are described, not sold: they are not built, and checkout is not open. <a href="/pricing/">Pricing</a> lists what each tier would add.</p>
   <h2>What happens if the cache is down or empty?</h2>
-  <p>Builds are slower, not wrong. Gradle and Maven rebuild what they cannot restore. See <a href="/build-cache-server-down-what-happens/">what happens when the server is down</a>.</p>
+  <p>A cache should never be the reason a build fails. If it is down or empty, builds are slower, not wrong, because Gradle and Maven rebuild what they cannot restore.</p>
   <h2>Who can write to the cache?</h2>
-  <p>Anyone holding the read-write password. Turn on Basic Auth anywhere untrusted people could reach the port. You can also set a read-only login that can read but never write. See <a href="/gradle-build-cache-ci-writes-developers-read/">CI writes, developers read</a>.</p>
+  <p>What goes into a shared cache is what your builds will later trust, so it matters who can write. Anyone holding the read-write password can. Turn on Basic Auth anywhere untrusted people could reach the port. You can also set a read-only login that can read but never write, which is the one to give developers' laptops.</p>
   <h2>Can someone poison our shared cache?</h2>
-  <p>Only someone who can write to it, so the write login is the control. Read <a href="/can-someone-poison-our-build-cache/">Can someone poison our build cache?</a> for what to restrict.</p>
+  <p>Only someone who can write to it, so the write login is the control. Give the read-write login only to the jobs you trust, such as CI on your main branch, and give everyone else the read-only login.</p>
   <h2>How do I know a release is the real one?</h2>
-  <p>Every image is signed with our release key, and every binary archive is covered by a signed checksums file. The images are named in signed SLSA provenance, a signed record of how they were built. No account is needed. See <a href="/verify-a-release/">Verify a release</a>.</p>
+  <p>You should be able to check, not trust. Every image is signed with our release key, and every binary archive is covered by a signed checksums file. The images are named in signed SLSA provenance, a signed record of how they were built. No account is needed, and <a href="/verify-a-release/">Verify a release</a> has the commands.</p>
   <h2>Does it send anything out?</h2>
-  <p>No. The server sends no telemetry and needs no connection to FosterStack. It can run on a network with no route to the internet. See <a href="/air-gapped-build-cache-install/">air-gapped install</a>.</p>
+  <p>No. The server sends no telemetry and needs no connection to FosterStack, so it can run on a network with no route to the internet.</p>
   <h2>How are security fixes handled?</h2>
-  <p>The current release's images are rescanned daily. So a vulnerability disclosed against bytes we already shipped raises an issue. The policy is in <a href="https://github.com/fosterstack/cache/blob/main/SECURITY.md">our security policy</a>, and <a href="/everything-we-do-for-security/">everything we do for security</a> lists the practices.</p>
+  <p>You want to know a vulnerability found after release will not sit unnoticed. The current release's images are rescanned daily, and a vulnerability disclosed against bytes we already shipped raises an issue. The policy is in <a href="https://github.com/fosterstack/cache/blob/main/SECURITY.md">our security policy</a>, and <a href="/everything-we-do-for-security/">everything we do for security</a> lists the practices.</p>
   <h2>Can I run it on Kubernetes or Docker?</h2>
-  <p>Yes. Docker and Kubernetes guides are public, with plain manifests for Kubernetes. There is no Helm chart. See <a href="/gradle-build-cache-kubernetes/">Kubernetes</a> and <a href="/build-cache-docker-compose-production/">Docker Compose with TLS</a>.</p>
+  <p>Yes. It runs as a container image, and the repository has plain manifests for Kubernetes. There is no Helm chart.</p>
   <h2>Where do I report a problem or ask for something?</h2>
-  <p>Open an issue on <a href="https://github.com/fosterstack/cache/issues">GitHub</a>. There is no signup, form or mailing list.</p>
-  <div class="cta-row"><a class="btn" href="/first-15-minutes-build-cache/">First 15 minutes</a> <a class="btn btn-secondary" href="/guides/">All guides</a></div>
+  <p>Open an issue on <a href="https://github.com/fosterstack/cache/issues">GitHub</a>. There is no signup, form or mailing list. To report a security problem privately, see the <a href="/security/">security policy</a>.</p>
+  <div class="cta-row"><a class="btn" href="/first-15-minutes-build-cache/">First 15 minutes</a></div>
 </main>
 <footer>
   <div>
@@ -131,7 +131,7 @@
     of the documented remote build cache HTTP protocol. Apache Maven is a trademark of the
     Apache Software Foundation; the Maven Build Cache Extension is Apache's project, not
     ours.</p>
-    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="/build-cache-node-end-of-life/">Build Cache Node end of life</a> · <a href="/migrate-build-cache-node/">Migrate</a> · <a href="/build-cache-node-end-of-life/#build-cache-node-faq">FAQ</a> · <a href="/jenkins-ci-build-cache/">CI setup</a> · <a href="/how-we-build/">How we build</a> · <a href="/regulated/">For regulated markets</a> · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
+    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="/build-cache-node-end-of-life/">Build Cache Node end of life</a> · <a href="/migrate-build-cache-node/">Migrate</a> · <a href="/build-cache-node-end-of-life/#build-cache-node-faq">FAQ</a> · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
   </div>
 </footer>
 </body>

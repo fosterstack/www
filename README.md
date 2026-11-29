@@ -28,6 +28,16 @@ a local pre-commit hook and as a CI backstop (`.github/workflows/hygiene.yml`) f
 made without the hook enabled. Legitimately adding a new file type is a one-line change to
 the `ALLOW_PATTERNS` array in that script.
 
+## Held pages: `held/`
+
+Pages the owner has not read yet are kept in `held/`, one folder per page with its `index.html`, and
+are not published: they are out of `sitemap.xml`, `llms.txt`, the navigation and every link on a
+published page, and `_redirects` answers anything under `/held/` with the 404 page. The site has no build
+step (the output directory is `/`), so the `_redirects` rule is the only thing that keeps the folder from
+being served. To publish a held page, move its folder back to the repository root, add it to the sitemap and
+`llms.txt`, link it from the home page, and put its redirects from `held/redirects.txt` back into `_redirects`.
+The site checks (`bin/check-site-rot.py`, `bin/check-cache-links.py`) read only the published pages.
+
 ## Pre-positioned page: `bcn-removed/`
 
 We built it ahead of any trigger so FosterStack is in front of

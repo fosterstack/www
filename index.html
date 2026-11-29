@@ -133,7 +133,7 @@ curl localhost:8080/healthz   # -&gt; ok</code></pre>
     <div class="card"><h3>Authentication</h3><p>HTTP Basic Auth over TLS, wired the way Gradle and Maven already expect credentials. Constant-time comparison, no credential ever logged.</p></div>
     <div class="card"><h3>Metrics &amp; status</h3><p>Prometheus metrics, a read-only status page with hit rates and size-vs-cap, and a Grafana dashboard in the repo — so you know the cache is earning its keep.</p></div>
     <div class="card"><h3>A short migration</h3><p>A step-by-step guide for existing Build Cache Node deployments. Same protocol, same CI config shape — migrating is mostly a URL change.</p></div>
-    <div class="card"><h3>Verify every release</h3><p>Every stage of our release signs what it did. When the signatures verify, you know it's FosterStack code, built and published by our pipeline. <a href="/how-our-pipeline-maps-to-nist-and-slsa/">See how each stage maps</a>.</p></div>
+    <div class="card"><h3>Verify every release</h3><p>Every stage of our release signs what it did. When the signatures verify, you know it's FosterStack code, built and published by our pipeline. <a href="/verify-a-release/">See how each stage maps</a>.</p></div>
     <div class="card"><h3>Air-gapped ready</h3><p>No telemetry. Nothing outbound. It runs the same air-gapped. FosterStack Cache never needed public CA certificates, so we removed them from the image. Without them it couldn't trust an outside HTTPS server even if it tried.</p></div>
   </div>
 
@@ -150,8 +150,7 @@ curl localhost:8080/healthz   # -&gt; ok</code></pre>
       <td>$199/month — everything in Team, plus HA/replication and priority support.</td>
       <td>$499/month, billed annually — everything in Business, plus the FIPS 140-3
       applicability statement, a signed monthly attestation letter addressed to you, covering every release that month,
-      and security-questionnaire support up to 8 hours per year (async).
-      <a href="/regulated/">Who this is for.</a></td>
+      and security-questionnaire support up to 8 hours per year (async).</td>
     </tr>
   </table></div>
   <p><strong>No sales call. No per-seat tax. No enterprise pricing mystery.</strong></p>
@@ -163,18 +162,11 @@ curl localhost:8080/healthz   # -&gt; ok</code></pre>
     <li><a href="/migrate-build-cache-node/">Migrate from Build Cache Node</a></li>
     <li><a href="/build-cache-node-end-of-life/">Build Cache Node end of life</a></li>
   </ul>
-  <h3>Run it</h3>
-  <ul class="trust">
-    <li><a href="/build-cache-docker-compose-production/">Production build cache: Docker Compose, nginx and TLS</a></li>
-    <li><a href="/gradle-build-cache-kubernetes/">Gradle build cache on Kubernetes</a></li>
-    <li><a href="/air-gapped-build-cache-install/">Install on an air-gapped network</a></li>
-  </ul>
   <h3>Trust it</h3>
   <ul class="trust">
     <li><a href="/verify-a-release/">Verify a release yourself</a></li>
     <li><a href="/everything-we-do-for-security/">Everything FosterStack does for security</a></li>
   </ul>
-  <p><a href="/guides/">All guides →</a></p>
 </main>
 <footer>
   <div>
@@ -184,7 +176,7 @@ curl localhost:8080/healthz   # -&gt; ok</code></pre>
     of the documented remote build cache HTTP protocol. Apache Maven is a trademark of the
     Apache Software Foundation; the Maven Build Cache Extension is Apache's project, not
     ours.</p>
-    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="/build-cache-node-end-of-life/">Build Cache Node end of life</a> · <a href="/migrate-build-cache-node/">Migrate</a> · <a href="/build-cache-node-end-of-life/#build-cache-node-faq">FAQ</a> · <a href="/jenkins-ci-build-cache/">CI setup</a> · <a href="/how-we-build/">How we build</a> · <a href="/regulated/">For regulated markets</a> · <a href="/roadmap/">Roadmap</a> · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
+    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="/build-cache-node-end-of-life/">Build Cache Node end of life</a> · <a href="/migrate-build-cache-node/">Migrate</a> · <a href="/build-cache-node-end-of-life/#build-cache-node-faq">FAQ</a> · <a href="/faq/">All questions</a> · <a href="/security/">Security</a> · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
   </div>
 </footer>
 </body>

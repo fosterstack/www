@@ -177,7 +177,7 @@ rm -rf ~/.gradle/caches/build-cache-1
   <p>For Maven, build twice from a clean checkout and look for cache hits in the log for unchanged modules.</p>
 
   <h2>Step 5: Retire the old node</h2>
-  <p>Once builds hit the new server, stop the old Build Cache Node container. Watch the new one with <a href="/is-the-build-cache-server-healthy-what-to-alert-on/#monitor-build-cache-prometheus-grafana">monitoring</a>, and size its disk with <a href="/build-cache-server-sizing/">server sizing</a>.</p>
+  <p>Once builds hit the new server, nothing else depends on the old node, so stop its container. Keep an eye on the new server through its read-only status page and its <code>/metrics</code> counters, which show hits, misses and how full the size cap is.</p>
 
   <h2 id="build-cache-node-migration-checklist">Build Cache Node migration checklist for Gradle</h2>
   <h3>Find every place your builds point at the old node</h3>
@@ -191,7 +191,7 @@ rm -rf ~/.gradle/caches/build-cache-1
         isPush = true
     }
 }</code></pre>
-  <p>If the new server has a password, also add a <code>credentials</code> block. See <a href="/gradle-remote-build-cache-authentication/">authentication and 401 errors</a>.</p>
+  <p>If the new server has a password, also add a <code>credentials</code> block. The <a href="https://github.com/fosterstack/cache/blob/main/docs/gradle.md">Gradle docs</a> show how.</p>
 
   <h3>Decide about the <code>/cache/</code> part of the URL</h3>
   <p>You can drop it, as above, or keep it. FosterStack Cache uses the whole request path as the key, so a prefix works. Entries under different paths are separate, so pick one and use it everywhere.</p>
@@ -212,10 +212,10 @@ rm -rf ~/.gradle/caches/build-cache-1
   <p>Anything that can write to the cache can change what later builds use. Ask for authentication, and ask what permission levels exist. <strong>FosterStack Cache:</strong> Basic Auth with a read-write login and an optional read-only login, where any write from the read-only one is refused. Per-person identity is not built.</p>
 
   <h3>3. Can you verify what you download?</h3>
-  <p>Look for signatures, a software bill of materials, build provenance and vulnerability statements, and check whether you need an account to see them. <strong>FosterStack Cache:</strong> signed images and checksums, an SBOM per binary archive, build provenance and a VEX file, all public. See <a href="/how-we-build/">how we build</a>.</p>
+  <p>Look for signatures, a software bill of materials, build provenance and vulnerability statements, and check whether you need an account to see them. <strong>FosterStack Cache:</strong> signed images and checksums, an SBOM per binary archive, build provenance and a VEX file, all public. <a href="/everything-we-do-for-security/">Everything we do for security</a> lists how each one is made.</p>
 
   <h3>4. Is it kept patched?</h3>
-  <p>Ask how often published files are rescanned and how fast fixes ship. <strong>FosterStack Cache:</strong> a release is blocked on scanner findings unless a VEX statement explains them, and the current release's images are rescanned daily, at every severity the scanners report. Published security response targets for vulnerable dependencies (<a href="/security/">see the security page</a>).</p>
+  <p>Ask how often published files are rescanned and how fast fixes ship. <strong>FosterStack Cache:</strong> a release is blocked on scanner findings unless a VEX statement explains them, and the current release's images are rescanned daily, at every severity the scanners report. Our security response targets are on <a href="/security/">the security page</a>.</p>
 
   <h3>5. Does it call home?</h3>
   <p>A server in your build network should not need to reach out. <strong>FosterStack Cache:</strong> no telemetry, no update check, no licence check. It can run on a network with no route to the internet.</p>
@@ -245,16 +245,8 @@ rm -rf ~/.gradle/caches/build-cache-1
   </ul>
   <p>One small difference you may notice: a successful upload returns 200 from the old node and 201 from FosterStack Cache. Gradle accepted both.</p>
 
-  <h2>More than kept patched.</h2>
-  <ul class="trust">
-    <li>Signed releases you can verify in minutes.</li>
-    <li>Build record, parts list (SBOM) and vulnerability statements published with every release.</li>
-    <li>Scanned before every release. The current release is rescanned every day.</li>
-    <li>Images assembled twice on separate machines; the results must match.</li>
-    <li>Minimal image, no telemetry. FIPS variant available.</li>
-    <li>Published security response targets for vulnerable dependencies (<a href="/security/">see the security page</a>).</li>
-  </ul>
-  <p><a href="/how-we-build/">How we build</a> · <a href="/security/">Security policy</a> · <a href="/verify-a-release/">Verify a release</a></p>
+  <h2>What you get beyond patches</h2>
+  <p>Staying patched is the minimum, so here is what else comes with every release. You can verify the signed release in minutes, and the build record, the parts list (SBOM) and our vulnerability statements are published with it. A release is scanned before it ships, and the current release is rescanned every day. The image is assembled twice on fresh machines and the results must match, it is minimal, and it sends no telemetry. A FIPS variant is available. Our security response targets are on <a href="/security/">the security page</a>, and <a href="/verify-a-release/">Verify a release</a> has the commands.</p>
 
   <p class="muted-note">Full details: <a href="https://github.com/fosterstack/cache/blob/main/docs/gradle.md">Gradle docs</a>, <a href="https://github.com/fosterstack/cache/blob/main/docs/maven.md">Maven docs</a>, <a href="https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md">migration guide on GitHub</a>.</p>
   <div class="cta-row">
@@ -270,7 +262,7 @@ rm -rf ~/.gradle/caches/build-cache-1
     of the documented remote build cache HTTP protocol. Apache Maven is a trademark of the
     Apache Software Foundation; the Maven Build Cache Extension is Apache's project, not
     ours.</p>
-    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="/regulated/">For regulated markets</a> · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
+    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
   </div>
 </footer>
 </body>

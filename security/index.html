@@ -103,10 +103,10 @@
   <p>Send the report, not a patch. Please do not post details publicly before a fix ships.</p>
 
   <h2>Kept patched</h2>
-  <p>We keep FosterStack Cache patched. Our security response targets: critical and high, 14 days; medium, 30 days; low, the next regular release. The policy is in <a href="https://github.com/fosterstack/cache/blob/main/SECURITY.md">SECURITY.md</a>. Security patches are never withheld from the free tier: the same fix ships to everyone on the same day.</p>
+  <p>A security tool is only as good as its last fix, so you should know how fast we move. Our security response targets are: critical and high, 14 days; medium, 30 days; low, the next regular release. The policy is in <a href="https://github.com/fosterstack/cache/blob/main/SECURITY.md">SECURITY.md</a>. Security patches are never withheld from the free tier, which means the same fix ships to everyone on the same day.</p>
 
   <h2 id="long-term-support-build-cache">Which version gets fixes</h2>
-  <p>Only the latest minor release gets fixes.</p>
+  <p>Fixing several old versions at once would slow every fix down, so only the latest minor release gets fixes. For you, that comes down to four habits:</p>
   <ul class="trust">
     <li>To get a fix, move to the latest release.</li>
     <li>Pin the image to an exact version or digest (the image's unique hash), not <code>latest</code>, so a deploy never changes without you choosing it.</li>
@@ -115,7 +115,7 @@
   </ul>
 
   <h2>What we sign and publish</h2>
-  <p>Releases are built only in our automated build system (CI). Each release goes through the steps on <a href="/how-we-build/">how we build</a> and comes with files you can check without an account.</p>
+  <p>You should not have to take our word for what is in a release. Releases are built only in our automated build system (CI), and each one comes with files you can check without an account. The steps every release goes through are listed in <a href="/everything-we-do-for-security/">everything we do for security</a>.</p>
   <ul class="trust">
     <li>Container images, each signed with our release key, which is held in a cloud key service. Each signature is recorded in a public transparency log. Each image also comes with build provenance, a record of how it was built.</li>
     <li><code>checksums.txt</code> with its own signature file.</li>
@@ -123,18 +123,15 @@
     <li>A VEX (vulnerability exploitability exchange) file saying which known vulnerabilities do and do not affect the release.</li>
     <li>A <code>release-manifest.json</code> listing every file and its digest (a hash of its exact contents).</li>
   </ul>
-  <p>The commands are under "Verifying a release" in <a href="https://github.com/fosterstack/cache/blob/main/RELEASING.md">the release process</a>. See also <a href="/how-we-build/">how we build</a>.</p>
-  <p>The current release's images are scanned again every day, so a vulnerability disclosed against something we already shipped raises an issue.</p>
+  <p>The commands that check these files are on <a href="/verify-a-release/">verify a release</a>. The release process is described in <a href="https://github.com/fosterstack/cache/blob/main/RELEASING.md">RELEASING.md</a>.</p>
+  <p>A vulnerability can be disclosed after a release ships, so the current release's images are scanned again every day. When a scan finds one that affects what we already shipped, it raises an issue.</p>
 
   <h2>What the server does with your data</h2>
-  <p>The server sends no telemetry and needs no connection to FosterStack: no usage reporting, no licence check, no update ping. It stores what your build tool sends it, which is cache keys and the files they point to. You can check that it makes no outbound connections, and the command is in the <a href="https://github.com/fosterstack/cache/blob/main/SECURITY.md">security policy</a> on GitHub.</p>
+  <p>A cache server sits next to your source and your builds, so you want to know what it sends out. It sends no telemetry and needs no connection to FosterStack: no usage reporting, no licence check, no update ping. It stores only what your build tool sends it, which is cache keys and the files they point to. You can check for yourself that it makes no outbound connections, and the command is in the <a href="https://github.com/fosterstack/cache/blob/main/SECURITY.md">security policy</a> on GitHub.</p>
   <p>This website has no forms, no cookies, no analytics and no third-party requests.</p>
 
   <h2>What we do not claim</h2>
-  <ul class="trust">
-    <li>The server has a read-write login and an optional read-only login. There is no per-person identity.</li>
-    <li>We do not promise a date for any release or any support period.</li>
-  </ul>
+  <p>Knowing the limits matters as much as knowing the strengths. The server has a read-write login and an optional read-only login, and nothing more, so there is no per-person identity: you cannot tell which of your people used a login. We also do not promise a date for any release or any support period, so plan your upgrades around the releases that exist, not ones we have not made.</p>
 
   <p class="muted-note">Machine-readable contact: <a href="/.well-known/security.txt">security.txt</a>.</p>
   <div class="cta-row">
@@ -150,7 +147,7 @@
     of the documented remote build cache HTTP protocol. Apache Maven is a trademark of the
     Apache Software Foundation; the Maven Build Cache Extension is Apache's project, not
     ours.</p>
-    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="/regulated/">For regulated markets</a> · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
+    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
   </div>
 </footer>
 </body>

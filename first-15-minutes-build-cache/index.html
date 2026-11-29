@@ -110,7 +110,7 @@
   <h2>The checklist</h2>
   <h3>1. Decide where it will run</h3>
   <ul class="trust">
-    <li>A machine your CI runners and developers can reach. The server is one small program, and disk is what matters. See <a href="/build-cache-server-sizing/">server sizing</a>.</li>
+    <li>A machine your CI runners and developers can reach. The server is one small program, and disk is what matters, so choose the size cap in step 3 from the space you can spare.</li>
     <li>Plan on HTTPS for anything beyond a first try. Gradle sends the password with every request. Put a proxy in front. You can instead give the server its own certificate with <code>FSCACHE_TLS_CERT</code> and <code>FSCACHE_TLS_KEY</code> (both or neither).</li>
   </ul>
 
@@ -120,13 +120,13 @@ PLATFORM=linux_amd64    # or linux_arm64
 BASE=https://github.com/fosterstack/cache/releases/download/v${VER}
 for f in checksums.txt &quot;fscache_${VER}_${PLATFORM}.tar.gz&quot;; do curl -fsSLO &quot;$BASE/$f&quot;; done
 sha256sum -c &lt;(grep &quot;fscache_${VER}_${PLATFORM}.tar.gz&quot; checksums.txt | grep -v sbom)</code></pre>
-  <p>You should see <code>...tar.gz: OK</code>. That shows your download matches the list. To check that the list is ours, follow steps 1 and 2 of <a href="/verify-a-release/">Verify a release yourself</a>. The release has Linux archives only; on a Mac, use the container image instead, see <a href="/build-cache-docker-compose-production/#gradle-build-cache-docker-compose">Gradle build cache with Docker Compose</a>.</p>
+  <p>You should see <code>...tar.gz: OK</code>. That shows your download matches the list. To check that the list is ours, follow steps 1 and 2 of <a href="/verify-a-release/">Verify a release yourself</a>. The release has Linux archives only; on a Mac, use the container image instead, as the <a href="https://github.com/fosterstack/cache/blob/main/docs/docker-deploy.md">Docker deploy guide</a> shows.</p>
 
   <h3>3. Start it with a password and a size cap</h3>
   <pre tabindex="0"><code>tar xzf fscache_${VER}_${PLATFORM}.tar.gz
 FSCACHE_USERNAME=gradle FSCACHE_PASSWORD=&lt;a long secret&gt; \
 FSCACHE_MAX_BYTES=1073741824 ./fscache</code></pre>
-  <p>That cap is 1 GiB, in bytes. Real caches are bigger; copy values from <a href="/build-cache-server-sizing/">the sizing page</a>.</p>
+  <p>That cap is 1 GiB, in bytes. Real caches are bigger: set the cap to the disk space you can spare.</p>
 
   <h3>4. Check it is up</h3>
   <ul class="trust">
@@ -148,7 +148,7 @@ buildCache {
         }
     }
 }</code></pre>
-  <p>Use <code>127.0.0.1</code> for a first try on the same machine, not <code>localhost</code> (see "If Gradle refuses localhost" below). Maven instead? See <a href="/maven-remote-build-cache-setup/">the Maven setup</a>.</p>
+  <p>Use <code>127.0.0.1</code> for a first try on the same machine, not <code>localhost</code> (see "If Gradle refuses localhost" below). Maven instead? See the <a href="https://github.com/fosterstack/cache/blob/main/docs/maven.md">Maven setup</a>, or <a href="/migrate-build-cache-node/">the migration guide</a>, which shows both tools.</p>
 
   <h3>6. Build twice and look for FROM-CACHE</h3>
   <pre tabindex="0"><code>export FSCACHE_PASSWORD=&lt;a long secret&gt;
@@ -156,14 +156,10 @@ gradle build --build-cache
 gradle clean
 gradle build --build-cache
 &gt; Task :compileJava FROM-CACHE</code></pre>
-  <p>In our runs the first build printed <code>&gt; Task :compileJava</code> and the second <code>&gt; Task :compileJava FROM-CACHE</code>. Gradle's own cache is on in these settings, so the second build reused the copy on your machine. The server's status page showed the stored entries but 0 hits. To see the server do the work, add <code>local { isEnabled = false }</code> inside <code>buildCache</code> in <code>settings.gradle.kts</code>, as the tutorial below does. With it off, the status page showed one entry and one hit. For a fuller walk-through, see the <a href="#gradle-build-cache-tutorial">Gradle build cache tutorial</a>. If the second build does not show it, see <a href="/gradle-remote-cache-not-working/">Gradle remote build cache not working</a>.</p>
+  <p>In our runs the first build printed <code>&gt; Task :compileJava</code> and the second <code>&gt; Task :compileJava FROM-CACHE</code>. Gradle's own cache is on in these settings, so the second build reused the copy on your machine. The server's status page showed the stored entries but 0 hits. To see the server do the work, add <code>local { isEnabled = false }</code> inside <code>buildCache</code> in <code>settings.gradle.kts</code>, as the tutorial below does. With it off, the status page showed one entry and one hit. For a fuller walk-through, see the <a href="#gradle-build-cache-tutorial">Gradle build cache tutorial</a>. If the second build still shows no <code>FROM-CACHE</code>, check three things: caching is on (<code>--build-cache</code> or <code>org.gradle.caching=true</code>), the server URL ends with a slash, and <code>FSCACHE_PASSWORD</code> is set in the shell that runs Gradle.</p>
 
   <h3>7. Before you roll it out to a team</h3>
-  <ul class="trust">
-    <li>Serve it over HTTPS (a proxy in front, or the server's own TLS) and give CI the read-write login and everyone else the read-only one: <a href="/gradle-build-cache-ci-writes-developers-read/">let CI write, developers only read</a>.</li>
-    <li>Watch it: <a href="/is-the-build-cache-server-healthy-what-to-alert-on/#monitor-build-cache-prometheus-grafana">monitoring</a>. Know how it forgets: <a href="/build-cache-eviction-size-limit/">eviction</a>.</li>
-    <li>Know how to empty it: <a href="/reset-gradle-build-cache/">reset</a>, and how to move it: <a href="/upgrade-build-cache-server/#back-up-and-restore-build-cache">back up and restore</a>.</li>
-  </ul>
+  <p>A shared cache is only as trustworthy as the people who can write to it, so give CI the read-write login and everyone else the read-only one, and serve it over HTTPS (a proxy in front, or the server's own TLS). Watch it through its <code>/metrics</code> counters and status page, which show hits, misses and how full the size cap is. When the cap is reached, the server drops the oldest-unused entries to make room. To empty the cache, stop the server and remove its data volume; a cache only holds results your builds can rebuild, so you start again with nothing lost but time.</p>
 
   <h2 id="gradle-build-cache-tutorial">Gradle build cache tutorial: your first FROM-CACHE</h2>
   <p>Here is a full run, with its real output. The tutorial turns the local cache off, so a hit can only come from the server.</p>
@@ -248,8 +244,6 @@ BUILD SUCCESSFUL in 5s
 Using insecure protocols with remote build cache, without explicit opt-in, is unsupported.</code></pre>
   <p>Gradle refuses plain <code>http://</code> unless you set <code>isAllowInsecureProtocol = true</code>. With Gradle 9.8.0, the address <code>127.0.0.1</code> was allowed without it, but the name <code>localhost</code> was refused, with or without a <code>credentials</code> block. For a real server, use HTTPS and skip the opt-in. Gradle sends the password with every request.</p>
 
-  <p class="muted-note">If your second build shows no <code>FROM-CACHE</code>, work through <a href="/gradle-remote-cache-not-working/">Gradle remote build cache not working</a>. The status codes are explained in <a href="/gradle-remote-build-cache-authentication/#gradle-build-cache-http-status-codes">Gradle build cache HTTP status codes</a>.</p>
-
   <p class="muted-note">This is a first try, not a production plan.</p>
   <div class="cta-row">
     <a class="btn" href="#gradle-build-cache-tutorial">Gradle build cache tutorial</a>
@@ -264,7 +258,7 @@ Using insecure protocols with remote build cache, without explicit opt-in, is un
     of the documented remote build cache HTTP protocol. Apache Maven is a trademark of the
     Apache Software Foundation; the Maven Build Cache Extension is Apache's project, not
     ours.</p>
-    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="/build-cache-node-end-of-life/">Build Cache Node end of life</a> · <a href="/migrate-build-cache-node/">Migrate</a> · <a href="/build-cache-node-end-of-life/#build-cache-node-faq">FAQ</a> · <a href="/jenkins-ci-build-cache/">CI setup</a> · <a href="/how-we-build/">How we build</a> · <a href="/regulated/">For regulated markets</a> · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
+    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="/build-cache-node-end-of-life/">Build Cache Node end of life</a> · <a href="/migrate-build-cache-node/">Migrate</a> · <a href="/build-cache-node-end-of-life/#build-cache-node-faq">FAQ</a> · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
   </div>
 </footer>
 </body>
