@@ -118,7 +118,7 @@ Not built:
 - The paid tiers. They are described, not yet purchasable, and the license key
   that unlocks them is not built. Team ($49/mo) is multi-user access control, SSO,
   per-project analytics and email support. Business ($199/mo) adds
-  HA/replication and priority support with the CVE-response target.
+  HA/replication and priority support.
   Compliance ($499/mo billed annually) adds the FIPS applicability statement,
   a monthly attestation letter covering every release, and questionnaire hours.
   Everything in the repository is the free MIT core, including the -fips image
