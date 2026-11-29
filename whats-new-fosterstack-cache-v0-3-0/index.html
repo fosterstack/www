@@ -110,7 +110,6 @@
   </ul>
   <h2>What stays the same</h2>
   <p>The Gradle and Maven protocols stay as they are. Every <code>FSCACHE_*</code> setting you use today keeps its meaning.</p>
-  <p>One limit is not new. Since 0.2.2, a request with more than 500 header values is rejected with 431 (Request Header Fields Too Large), because of Go 1.27. Gradle and Maven send far fewer.</p>
   <h2>Kept patched</h2>
   <p>We keep FosterStack Cache patched. The server does not update itself, so watch the repository's releases on GitHub. See <a href="/security/">our published security response targets</a>.</p>
   <h2>How the release is built</h2>
@@ -123,6 +122,7 @@
     <li>The package signing key is not rotated automatically.</li>
     <li>The release pipeline's own signing tools are not FIPS-validated. (The <code>-fips</code> image uses Go's FIPS 140-3 module, which is a different claim.)</li>
     <li>There are no macOS or Windows binaries.</li>
+    <li>A request with more than 500 header values is rejected with 431 (Request Header Fields Too Large), because of Go 1.27. Gradle and Maven send far fewer.</li>
   </ul>
   <h2>Upgrading</h2>
   <p>The upgrade steps are the same as for any release: pull the new tag and start it on the same volume. See <a href="/upgrade-build-cache-server/#upgrade-to-v0-3-0">upgrading from 0.2.x to v0.3.0</a> for what to check first.</p>

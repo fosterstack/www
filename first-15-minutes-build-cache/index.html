@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your first 15 minutes with a self-hosted build cache</title>
-<meta name="description" content="A checklist from nothing to your first FROM-CACHE with a self-hosted Gradle build cache, with the commands timed in a real run on release 0.2.2.">
+<meta name="description" content="A checklist from nothing to your first FROM-CACHE with a self-hosted Gradle build cache, with the commands timed in a real run.">
 <meta property="og:title" content="Your first 15 minutes with a self-hosted build cache">
-<meta property="og:description" content="A checklist from nothing to your first FROM-CACHE with a self-hosted Gradle build cache, with the commands timed in a real run on release 0.2.2.">
+<meta property="og:description" content="A checklist from nothing to your first FROM-CACHE with a self-hosted Gradle build cache, with the commands timed in a real run.">
 <meta property="og:url" content="https://fosterstack.com/first-15-minutes-build-cache/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fosterstack.com/og-image.png">
@@ -115,15 +115,12 @@
   </ul>
 
   <h3>2. Download it and check it is ours</h3>
-  <pre tabindex="0"><code>VER=0.2.2
-PLATFORM=darwin_arm64    # or linux_amd64, linux_arm64, darwin_amd64
-gh release download v${VER} --repo fosterstack/cache \
-  -p checksums.txt -p checksums.txt.bundle -p &quot;fscache_${VER}_${PLATFORM}.tar.gz&quot;
-cosign verify-blob --bundle checksums.txt.bundle \
-  --certificate-identity-regexp=&#x27;^https://github.com/fosterstack/cache/&#x27; \
-  --certificate-oidc-issuer=&#x27;https://token.actions.githubusercontent.com&#x27; checksums.txt
+  <pre tabindex="0"><code>VER=0.3.0
+PLATFORM=linux_amd64    # or linux_arm64
+BASE=https://github.com/fosterstack/cache/releases/download/v${VER}
+for f in checksums.txt &quot;fscache_${VER}_${PLATFORM}.tar.gz&quot;; do curl -fsSLO &quot;$BASE/$f&quot;; done
 sha256sum -c &lt;(grep &quot;fscache_${VER}_${PLATFORM}.tar.gz&quot; checksums.txt | grep -v sbom)</code></pre>
-  <p>You should see <code>Verified OK</code> and then <code>...tar.gz: OK</code>. More checks are in <a href="/verify-a-release/">Verify a release yourself</a>. Prefer a container? See <a href="/build-cache-docker-compose-production/#gradle-build-cache-docker-compose">Gradle build cache with Docker Compose</a>.</p>
+  <p>You should see <code>...tar.gz: OK</code>. That shows your download matches the list. To check that the list is ours, follow steps 1 and 2 of <a href="/verify-a-release/">Verify a release yourself</a>. The release has Linux archives only; on a Mac, use the container image instead, see <a href="/build-cache-docker-compose-production/#gradle-build-cache-docker-compose">Gradle build cache with Docker Compose</a>.</p>
 
   <h3>3. Start it with a password and a size cap</h3>
   <pre tabindex="0"><code>tar xzf fscache_${VER}_${PLATFORM}.tar.gz
@@ -134,7 +131,7 @@ FSCACHE_MAX_BYTES=1073741824 ./fscache</code></pre>
   <h3>4. Check it is up</h3>
   <ul class="trust">
     <li><code>curl localhost:8080/healthz</code> should print <code>ok</code>.</li>
-    <li><code>curl -u gradle:&lt;secret&gt; localhost:8080/statusz</code> should show <code>"version": "v0.2.2"</code>.</li>
+    <li><code>curl -u gradle:&lt;secret&gt; localhost:8080/statusz</code> should show <code>"version": "v0.3.0"</code>.</li>
   </ul>
 
   <h3>5. Point Gradle at it</h3>
@@ -254,7 +251,6 @@ Using insecure protocols with remote build cache, without explicit opt-in, is un
   <p class="muted-note">If your second build shows no <code>FROM-CACHE</code>, work through <a href="/gradle-remote-cache-not-working/">Gradle remote build cache not working</a>. The status codes are explained in <a href="/gradle-remote-build-cache-authentication/#gradle-build-cache-http-status-codes">Gradle build cache HTTP status codes</a>.</p>
 
   <p class="muted-note">This is a first try, not a production plan.</p>
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 (the tutorial) and 0.2.2 (the timings) on a GitHub-hosted machine, Gradle 9.8.0, Java 21. <a href="https://github.com/fosterstack/www/actions/runs/38032103243">The run and its log are public</a>.</p>
   <div class="cta-row">
     <a class="btn" href="#gradle-build-cache-tutorial">Gradle build cache tutorial</a>
     <a class="btn btn-secondary" href="/">FosterStack home</a>

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Use your Gradle build cache over HTTPS with a private CA</title>
-<meta name="description" content="Fix the PKIX path building failed error for a Gradle build cache behind HTTPS with a private CA: trust store settings and a Maven Central trap. Tested on 0.2.1.">
+<meta name="description" content="Fix the PKIX path building failed error for a Gradle build cache behind HTTPS with a private CA: trust store settings and a Maven Central trap.">
 <meta property="og:title" content="Use your Gradle build cache over HTTPS with a private CA">
-<meta property="og:description" content="Fix the PKIX path building failed error for a Gradle build cache behind HTTPS with a private CA: trust store settings and a Maven Central trap. Tested on 0.2.1.">
+<meta property="og:description" content="Fix the PKIX path building failed error for a Gradle build cache behind HTTPS with a private CA: trust store settings and a Maven Central trap.">
 <meta property="og:url" content="https://fosterstack.com/gradle-remote-build-cache-private-ca-https/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fosterstack.com/og-image.png">
@@ -156,7 +156,7 @@ openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out s
   <h2>If it still does not work</h2>
   <p>Work through <a href="/gradle-remote-cache-not-working/">Gradle remote build cache not working</a>. For the server side of HTTPS, see <a href="/build-cache-docker-compose-production/">production Docker Compose with nginx and TLS</a>, which also covers the server's own certificate (<code>FSCACHE_TLS_CERT</code> and <code>FSCACHE_TLS_KEY</code>).</p>
 
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 behind a test TLS proxy on macOS (arm64, Java 27), and 0.2.2 on a GitHub-hosted Linux machine (Java 27), Gradle 9.8.0. The Linux runs matched the table; the combined store there held 121 certificates, since the count depends on your Java build. <a href="https://github.com/fosterstack/www/actions/runs/38037262366">The run and its log are public</a>.</p>
+  <p class="muted-note">The combined store on Linux held 121 certificates; the count depends on your Java build.</p>
 </main>
 
 <footer>

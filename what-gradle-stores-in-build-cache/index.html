@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What does the build cache store? Gradle and Maven</title>
-<meta name="description" content="What a self-hosted build cache holds after real Gradle and Maven builds: which tasks make entries, what each entry weighs, and how to count them. Releases 0.2.1, 0.2.2.">
+<meta name="description" content="What a self-hosted build cache holds after real Gradle and Maven builds: which tasks make entries, what each entry weighs, and how to count them.">
 <meta property="og:title" content="What does the build cache store? Gradle and Maven">
-<meta property="og:description" content="What a self-hosted build cache holds after real Gradle and Maven builds: which tasks make entries, what each entry weighs, and how to count them. Releases 0.2.1, 0.2.2.">
+<meta property="og:description" content="What a self-hosted build cache holds after real Gradle and Maven builds: which tasks make entries, what each entry weighs, and how to count them.">
 <meta property="og:url" content="https://fosterstack.com/what-gradle-stores-in-build-cache/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fosterstack.com/og-image.png">
@@ -175,7 +175,6 @@ Stored cache entry for Kotlin DSL script compilation (Project/TopLevel/stage2) w
   <p>Look at <a href="/gradle-remote-cache-not-working/#gradle-build-cache-hit-rate-low">why the hit rate is low</a> and <a href="/gradle-build-cache-enable-disable/">enable or disable the Gradle build cache</a>. A task that stored nothing in your build, such as the jar tasks in ours, could not come from the cache.</p>
   <p>See <a href="/maven-build-cache-extension-not-restoring/">Maven build cache not restoring</a>.</p>
 
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 on macOS (arm64, Java 27), Gradle 9.8.0, Maven 3.10.0 and Build Cache Extension 1.2.3, and with 0.2.2 on a GitHub-hosted Linux machine (Java 21). The Gradle run and its log are <a href="https://github.com/fosterstack/www/actions/runs/38073731609">public</a>, and so is the <a href="https://github.com/fosterstack/www/actions/runs/38070836344">Maven run</a>.</p>
 </main>
 
 <footer>

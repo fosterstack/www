@@ -112,11 +112,11 @@
   </ul>
 
   <h2>The upgrade</h2>
-  <pre tabindex="0"><code>docker pull ghcr.io/fosterstack/cache:0.2.2
+  <pre tabindex="0"><code>docker pull ghcr.io/fosterstack/cache:0.3.0
 docker stop fscache &amp;&amp; docker rm fscache
 docker run -d --name fscache -p 127.0.0.1:8080:8080 \
   -v fscache-data:/home/nonroot \
-  ghcr.io/fosterstack/cache:0.2.2</code></pre>
+  ghcr.io/fosterstack/cache:0.3.0</code></pre>
 
   <h3>What we saw</h3>
   <p>We upgraded from 0.2.1 to 0.2.2 and back:</p>
@@ -213,7 +213,6 @@ FSCACHE_ADDR=127.0.0.1:18152 FSCACHE_DATA_DIR=$PWD/data-new-copied fscache</code
   <h3>Credentials and other settings</h3>
   <p>If the new server has logins, Maven reads them from the <code>&lt;server&gt;</code> entry in <code>settings.xml</code> whose id matches the <code>id</code> on the <code>&lt;remote&gt;</code> line. See <a href="/maven-remote-build-cache-setup/">Maven remote build cache setup</a> for that, and <a href="/gradle-build-cache-corporate-proxy/#maven-build-cache-corporate-proxy">behind a corporate proxy</a> if your builds go through one. To move Gradle builds too, see <a href="/maven-remote-build-cache-setup/#one-build-cache-server-gradle-and-maven">one server for Gradle and Maven</a>.</p>
 
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 and 0.2.2 on Docker, and with Maven 3.10.0 and build cache extension 1.2.3, on macOS (arm64) and a GitHub-hosted Linux machine. <a href="https://github.com/fosterstack/www/actions/runs/38041159465">The run and its log are public</a>.</p>
 
   <p class="muted-note">Related: <a href="/how-we-build/">how releases are built and signed</a> and <a href="/verify-a-release/">verify a release yourself</a>, so you can check the new version before you run it. Also: <a href="/whats-new-fosterstack-cache-v0-3-0/">what changes in v0.3.0</a>, <a href="/fips-140-3-build-cache/">the FIPS 140-3 build</a> and <a href="/air-gapped-build-cache-install/">installing without internet access</a>.</p>
   <div class="cta-row">

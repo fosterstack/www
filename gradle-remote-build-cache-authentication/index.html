@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gradle build cache authentication: 401 and status codes</title>
-<meta name="description" content="Put a password on a self-hosted Gradle build cache, give Gradle the right one, and read the 401, 403, 404, 413 and 429 status codes it returns. Tested on 0.2.1.">
+<meta name="description" content="Put a password on a self-hosted Gradle build cache, give Gradle the right one, and read the 401, 403, 404, 413 and 429 status codes it returns.">
 <meta property="og:title" content="Gradle build cache authentication: 401 and status codes">
-<meta property="og:description" content="Put a password on a self-hosted Gradle build cache, give Gradle the right one, and read the 401, 403, 404, 413 and 429 status codes it returns. Tested on 0.2.1.">
+<meta property="og:description" content="Put a password on a self-hosted Gradle build cache, give Gradle the right one, and read the 401, 403, 404, 413 and 429 status codes it returns.">
 <meta property="og:url" content="https://fosterstack.com/gradle-remote-build-cache-authentication/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fosterstack.com/og-image.png">
@@ -160,7 +160,6 @@ buildCache {
   <h3 style="margin-top:2rem">If the password seems ignored</h3>
   <p><code>./gradlew --stop</code> is a quick way to rule the Gradle daemon out. In our macOS run, a changed password was picked up without a restart.</p>
 
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 and Gradle 9.8.0 on macOS, and 0.2.2 on a GitHub-hosted Linux machine. <a href="https://github.com/fosterstack/www/actions/runs/38052086898">The run and its log are public</a>.</p>
 
   <p class="muted-note">Related: <a href="/gradle-remote-cache-not-working/">Gradle remote build cache not working</a>, <a href="/build-cache-server-sizing/">server sizing</a> and <a href="/is-the-build-cache-server-healthy-what-to-alert-on/#monitor-build-cache-prometheus-grafana">monitoring</a>.</p>
   <div class="cta-row">

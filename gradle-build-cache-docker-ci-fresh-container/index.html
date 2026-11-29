@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reuse Gradle results in Docker CI, even in fresh containers</title>
-<meta name="description" content="Does a Gradle remote build cache work when each CI build runs in a new container? Real runs in Linux containers on Docker Desktop, with a login. Release 0.2.1.">
+<meta name="description" content="Does a Gradle remote build cache work when each CI build runs in a new container? Real runs in Linux containers on Docker Desktop, with a login.">
 <meta property="og:title" content="Reuse Gradle results in Docker CI, even in fresh containers">
-<meta property="og:description" content="Does a Gradle remote build cache work when each CI build runs in a new container? Real runs in Linux containers on Docker Desktop, with a login. Release 0.2.1.">
+<meta property="og:description" content="Does a Gradle remote build cache work when each CI build runs in a new container? Real runs in Linux containers on Docker Desktop, with a login.">
 <meta property="og:url" content="https://fosterstack.com/gradle-build-cache-docker-ci-fresh-container/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fosterstack.com/og-image.png">
@@ -149,7 +149,6 @@ The remote build cache was disabled during the build due to errors.</code></pre>
   <p>Work through <a href="/gradle-remote-cache-not-working/#gradle-build-cache-hit-rate-low">why the hit rate is low</a> and <a href="/jenkins-ci-build-cache/">Jenkins and CI build cache</a>. For read-only developer logins, see <a href="/gradle-build-cache-ci-writes-developers-read/">CI writes, developers read</a>.</p>
   <p>If a build prints <code>:core:compileJava UP-TO-DATE</code> instead of <code>FROM-CACHE</code>, Gradle found its own earlier output in the project folder, so the cache was never asked. Start each test build from a clean copy of the project.</p>
 
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 on macOS (arm64, Docker Desktop 4.87, image gradle:9.8.0-jdk21 on Linux aarch64, Java 21) and 0.2.2 on a GitHub-hosted Linux machine (amd64, same image tag), Gradle 9.8.0. <a href="https://github.com/fosterstack/www/actions/runs/38059197460">The run and its log are public</a>.</p>
 </main>
 
 <footer>

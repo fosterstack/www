@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Build cache size limit, eviction and a full disk</title>
-<meta name="description" content="How the FosterStack Cache size cap and eviction work, and what a full disk does to uploads, reads and builds. Real runs on 0.2.1, with what to alert on.">
+<meta name="description" content="How the FosterStack Cache size cap and eviction work, and what a full disk does to uploads, reads and builds. Real runs, with what to alert on.">
 <meta property="og:title" content="Build cache size limit, eviction and a full disk">
-<meta property="og:description" content="How the FosterStack Cache size cap and eviction work, and what a full disk does to uploads, reads and builds. Real runs on 0.2.1, with what to alert on.">
+<meta property="og:description" content="How the FosterStack Cache size cap and eviction work, and what a full disk does to uploads, reads and builds. Real runs, with what to alert on.">
 <meta property="og:url" content="https://fosterstack.com/build-cache-eviction-size-limit/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fosterstack.com/og-image.png">
@@ -156,7 +156,6 @@ curl -s localhost:8080/statusz | grep -E &#x27;store_bytes|evicted&#x27;
 # k1=200 k2=404 k3=200 k4=200</code></pre>
 
   <p class="muted-note">Related: <a href="/reset-gradle-build-cache/">how to clear a build cache</a> and <a href="/migrate-build-cache-node/">Gradle and Maven setup</a>.</p>
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 on macOS (arm64), Gradle 9.8.0, Java 21, and 0.2.2 on a GitHub-hosted Linux machine. <a href="https://github.com/fosterstack/www/actions/runs/38061887626">The run and its log are public</a>.</p>
 
   <div class="cta-row">
     <a class="btn" href="/build-cache-server-sizing/">Server sizing</a>

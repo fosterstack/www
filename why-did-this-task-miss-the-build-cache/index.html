@@ -184,7 +184,6 @@ Stored cache entry for task ':greetStable' with cache key f1bf5e9a...</code></pr
   <p>For the dependency bump we used two modules: <code>lib</code> with no dependencies and <code>app</code> using Gson. Five builds ran on one server: Gson 2.10.1, 2.10.1 again, 2.11.0, 2.11.0 again, then back to 2.10.1. After the bump, <code>lib</code> came from the cache and <code>app</code> was recompiled (Gradle) or rebuilt (Maven). The builds after that restored both modules. The result was the same in Gradle and in Maven.</p>
 
   <p class="muted-note">Not tested: Kotlin or Android builds.</p>
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 on a Mac (arm64) and 0.2.2 on a GitHub-hosted Linux machine, Gradle 9.8.0, Maven 3.9.9 with Build Cache Extension 1.2.3, and Java 21 (Temurin 21.0.12.1) and Java 27. <a href="https://github.com/fosterstack/www/actions/runs/38073731609">The run and its log are public</a>.</p>
   <div class="cta-row">
     <a class="btn" href="/gradle-remote-cache-not-working/">Not working at all?</a>
     <a class="btn btn-secondary" href="/">FosterStack home</a>

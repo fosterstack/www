@@ -137,7 +137,7 @@
   <p>This is a plain example. Use your own address, and HTTPS if a proxy fronts the server. With the server's own TLS (<code>FSCACHE_TLS_CERT</code> and <code>FSCACHE_TLS_KEY</code>) the <code>/healthz</code> check moves to <code>https://</code> too.</p>
 
   <h3>The metrics</h3>
-  <p>These are the names a running 0.2.1 server reports:</p>
+  <p>These are the names a running server reports:</p>
   <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
     <tr><th>Metric</th><th>Type</th><th>What it tells you</th></tr>
     <tr><td><code>fscache_cache_hits_total</code></td><td>counter</td><td>Requests answered from the cache</td></tr>
@@ -166,10 +166,10 @@ histogram_quantile(0.95, sum by (le, method) (rate(fscache_http_request_duration
   <p>The repository includes a dashboard with eight panels: hit rate, cache size against the cap, entries, evictions, hits and misses, requests by status, throughput, and request latency. <a href="https://github.com/fosterstack/cache/blob/main/docs/grafana-dashboard.json">Download <code>grafana-dashboard.json</code></a> and import it in Grafana.</p>
 
   <h3>The status page</h3>
-  <p>For a quick look without Prometheus, <code>/statusz</code> returns the numbers in one place, in a browser or as JSON. This is what a freshly started 0.2.1 server returned after one stored entry and two requests:</p>
+  <p>For a quick look without Prometheus, <code>/statusz</code> returns the numbers in one place, in a browser or as JSON. This is what a freshly started server returned after one stored entry and two requests:</p>
   <pre tabindex="0"><code>$ curl -s localhost:8080/statusz
 {
-  &quot;version&quot;: &quot;v0.2.1&quot;,
+  &quot;version&quot;: &quot;v0.3.0&quot;,
   &quot;revision&quot;: &quot;0bfc498ecfca3e38cb4a456acda44359a1620c5a&quot;,
   &quot;fips140&quot;: false,
   &quot;fips140_note&quot;: &quot;off&quot;,
@@ -187,7 +187,6 @@ histogram_quantile(0.95, sum by (le, method) (rate(fscache_http_request_duration
 
   <p class="muted-note">Related: <a href="/gradle-remote-cache-not-working/">Gradle remote build cache not working</a> and <a href="/build-cache-docker-compose-production/#gradle-build-cache-docker-compose">Gradle build cache with Docker Compose</a>. For an exit with <code>permission denied</code> in a container, see <a href="/build-cache-server-wont-start-errors/">the startup errors page</a>. For what a build does while the server is down, see <a href="/build-cache-server-down-what-happens/">server down</a>.</p>
 
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 on macOS (arm64, Temurin 21.0.12.1) and 0.2.2 on a GitHub-hosted Linux machine (Java 21), Gradle 9.8.0. <a href="https://github.com/fosterstack/www/actions/runs/38061887626">The run and its log are public</a>.</p>
 </main>
 
 <footer>

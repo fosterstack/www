@@ -127,7 +127,6 @@
     </tbody>
   </table></div>
   <p>Gradle printed <code>&gt; Task :compileJava FROM-CACHE</code> and Maven printed <code>Found cached build, restoring</code>, and no compile task ran. The version checks were repeated on a hosted Linux machine: Gradle with Java 27 did not restore what Java 21 stored. With unpinned plugin versions, Maven 3.10.0 did not restore what 3.9.9 stored; with every plugin version pinned, it did.</p>
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 on a Mac with a Linux container (Gradle 9.8.0, Java 21.0.12.1; Maven 3.9.9 with every plugin version pinned) and 0.2.2 on GitHub-hosted Linux (amd64) and Mac (arm64) machines (Java 21.0.12.1, Gradle 9.8.0, Maven 3.9.9, and Maven 3.10.0 for the version check). The runs and their logs are public: <a href="https://github.com/fosterstack/www/actions/runs/38035540558">platform check</a> and <a href="https://github.com/fosterstack/www/actions/runs/38034105775">version check</a>.</p>
 </main>
 <footer>
   <div>

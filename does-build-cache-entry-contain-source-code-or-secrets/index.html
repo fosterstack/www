@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Does a Build Cache Entry Contain My Source Code or Secrets?</title>
-<meta name="description" content="We opened every stored entry from real Gradle builds on FosterStack Cache 0.2.1 and searched for fake secrets. What is stored, what is not, and who can read it.">
+<meta name="description" content="We opened every stored entry from real Gradle builds and searched for fake secrets. What is stored, what is not, and who can read it.">
 <meta property="og:title" content="Does a Build Cache Entry Contain My Source Code or Secrets?">
-<meta property="og:description" content="We opened every stored entry from real Gradle builds on FosterStack Cache 0.2.1 and searched for fake secrets. What is stored, what is not, and who can read it.">
+<meta property="og:description" content="We opened every stored entry from real Gradle builds and searched for fake secrets. What is stored, what is not, and who can read it.">
 <meta property="og:url" content="https://fosterstack.com/does-build-cache-entry-contain-source-code-or-secrets/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fosterstack.com/og-image.png">
@@ -144,7 +144,6 @@
   </table></div>
   <p class="muted-note">Keys appear in Gradle's own <code>-i</code> output, and the server's index file holds them, so a key is not a secret from someone who can read your build logs or the server's files.</p>
   <p class="muted-note">Not tested: cacheable packaging tasks such as a shaded jar, which may store your resources.</p>
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 on macOS (arm64), Gradle 9.8.0, Java 21.</p>
 </main>
 <footer>
   <div>

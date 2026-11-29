@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Let CI write, developers only read: Gradle and Maven cache</title>
-<meta name="description" content="Let only CI write to the Gradle or Maven build cache and give developers a read-only login the server enforces. Real runs on FosterStack Cache 0.2.1.">
+<meta name="description" content="Let only CI write to the Gradle or Maven build cache and give developers a read-only login the server enforces. Real runs.">
 <meta property="og:title" content="Let CI write, developers only read: Gradle and Maven cache">
-<meta property="og:description" content="Let only CI write to the Gradle or Maven build cache and give developers a read-only login the server enforces. Real runs on FosterStack Cache 0.2.1.">
+<meta property="og:description" content="Let only CI write to the Gradle or Maven build cache and give developers a read-only login the server enforces. Real runs.">
 <meta property="og:url" content="https://fosterstack.com/gradle-build-cache-ci-writes-developers-read/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fosterstack.com/og-image.png">
@@ -191,7 +191,6 @@ org.apache.http.client.HttpResponseException: status code: 403, reason phrase: F
   </table></div>
   <p>The laptop never wrote to the cache, and still got the benefit of CI's work.</p>
 
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 on macOS (arm64, Temurin 21.0.12.1) and 0.2.2 on a GitHub-hosted Linux machine, Gradle 9.8.0, Maven 3.9.9 (and 3.10.0 for the first-miss line) and Apache Maven Build Cache Extension 1.2.3. <a href="https://github.com/fosterstack/www/actions/runs/38034105775">The run and its log are public</a>.</p>
 
   <div class="cta-row">
     <a class="btn" href="/jenkins-ci-build-cache/">Jenkins and CI build cache</a>

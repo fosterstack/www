@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skip tests that passed: Gradle and Maven build cache</title>
-<meta name="description" content="Do Gradle and Maven skip tests that already passed? Real runs with JUnit against a self-hosted build cache on release 0.2.1, plus a second run on Linux with 0.2.2, including a failing test.">
+<meta name="description" content="Do Gradle and Maven skip tests that already passed? Real runs with JUnit against a self-hosted build cache, on macOS and Linux, including a failing test.">
 <meta property="og:title" content="Skip tests that passed: Gradle and Maven build cache">
-<meta property="og:description" content="Do Gradle and Maven skip tests that already passed? Real runs with JUnit against a self-hosted build cache on release 0.2.1, plus a second run on Linux with 0.2.2, including a failing test.">
+<meta property="og:description" content="Do Gradle and Maven skip tests that already passed? Real runs with JUnit against a self-hosted build cache, on macOS and Linux, including a failing test.">
 <meta property="og:url" content="https://fosterstack.com/gradle-test-task-from-cache/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fosterstack.com/og-image.png">
@@ -182,7 +182,6 @@ tasks.test { useJUnitPlatform() }</code></pre>
 [INFO] Skipping plugin execution (cached): jar:jar</code></pre>
 
 
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 on macOS (arm64, Java 27) and 0.2.2 on a GitHub-hosted Linux machine (Java 21), Gradle 9.8.0, Maven 3.10.0 with maven-build-cache-extension 1.2.3, Surefire 3.5.2 and JUnit 5.11.0. <a href="https://github.com/fosterstack/www/actions/runs/38074962799">The run and its log are public</a>.</p>
 </main>
 
 <footer>

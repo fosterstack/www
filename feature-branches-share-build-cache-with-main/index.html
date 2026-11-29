@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Can Feature Branches Share the Build Cache With Main?</title>
-<meta name="description" content="Do feature-branch builds reuse what main built, and do they change main's cache? Real git branches against FosterStack Cache 0.2.1, with a read-only login.">
+<meta name="description" content="Do feature-branch builds reuse what main built, and do they change main's cache? Real git branches against FosterStack Cache, with a read-only login.">
 <meta property="og:title" content="Can Feature Branches Share the Build Cache With Main?">
-<meta property="og:description" content="Do feature-branch builds reuse what main built, and do they change main&#x27;s cache? Real git branches against FosterStack Cache 0.2.1, with a read-only login.">
+<meta property="og:description" content="Do feature-branch builds reuse what main built, and do they change main&#x27;s cache? Real git branches against FosterStack Cache, with a read-only login.">
 <meta property="og:url" content="https://fosterstack.com/feature-branches-share-build-cache-with-main/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fosterstack.com/og-image.png">
@@ -130,7 +130,6 @@
   </table></div>
   <p class="muted-note">Each cell is the compile task of that module. The two refused-upload builds each printed one line saying the entry could not be stored, with response status 403, then a line saying the remote cache was disabled during the build due to errors.</p>
   <p class="muted-note">Not tested: a branch that changes a build script or a dependency.</p>
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1, Gradle 9.8.0 and Temurin 21.0.12.1 on a Mac (arm64).</p>
 </main>
 <footer>
   <div>

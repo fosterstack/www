@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How Do I Know My Build Cache Hit Rate?</title>
-<meta name="description" content="Two numbers describe a build cache hit rate: the build log and the server counters. Real Gradle and Maven runs show why they differ. FosterStack Cache 0.2.1.">
+<meta name="description" content="Two numbers describe a build cache hit rate: the build log and the server counters. Real Gradle and Maven runs show why they differ.">
 <meta property="og:title" content="How Do I Know My Build Cache Hit Rate?">
-<meta property="og:description" content="Two numbers describe a build cache hit rate: the build log and the server counters. Real Gradle and Maven runs show why they differ. FosterStack Cache 0.2.1.">
+<meta property="og:description" content="Two numbers describe a build cache hit rate: the build log and the server counters. Real Gradle and Maven runs show why they differ.">
 <meta property="og:url" content="https://fosterstack.com/build-cache-hit-rate-how-to-measure/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fosterstack.com/og-image.png">
@@ -134,7 +134,6 @@ curl -s localhost:8080/statusz            # add -u user:password if login is on<
   </table></div>
   <p>Over the three builds, Gradle's log said 7 of 12 tasks, about 58%, and its server said 25 hits in 39 requests, about 64%. For Maven, the log said 3 of 9 modules, about 33%, and the server said 6 hits in 12 requests, 50%. Our repeat builds gave 100% in the build log.</p>
   <p class="muted-note">Not tested: a server shared by many builds.</p>
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 on a Mac (arm64, Temurin 21.0.12.1) and 0.2.2 on a GitHub-hosted Linux machine (Java 21.0.12.1), Gradle 9.8.0, Maven 3.9.9 with Build Cache Extension 1.2.3. <a href="https://github.com/fosterstack/www/actions/runs/38054467558">The run and its log are public</a>.</p>
 </main>
 <footer>
   <div>

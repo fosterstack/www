@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How big a build cache server? CPU, RAM, disk and load</title>
-<meta name="description" content="How big a server a self-hosted build cache needs: CPU, RAM and disk, whether a small VM or laptop is enough, and how many builds at once. Real runs on 0.2.1.">
+<meta name="description" content="How big a server a self-hosted build cache needs: CPU, RAM and disk, whether a small VM or laptop is enough, and how many builds at once. Real runs.">
 <meta property="og:title" content="How big a build cache server? CPU, RAM, disk and load">
-<meta property="og:description" content="How big a server a self-hosted build cache needs: CPU, RAM and disk, whether a small VM or laptop is enough, and how many builds at once. Real runs on 0.2.1.">
+<meta property="og:description" content="How big a server a self-hosted build cache needs: CPU, RAM and disk, whether a small VM or laptop is enough, and how many builds at once. Real runs.">
 <meta property="og:url" content="https://fosterstack.com/build-cache-server-sizing/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fosterstack.com/og-image.png">
@@ -177,7 +177,6 @@
   <p>We also sent uploads and reads straight to the server with <code>curl</code>. With the default limit of 32, 100 uploads of 1 MiB, 25 at a time, were all accepted, while 200 uploads of 4 KiB, 50 at a time, had 123 refused with <code>429</code>. With the limit at 0, every upload was accepted. Reads were never refused. A read returned <code>200</code> for every entry that was stored and <code>404</code> for every entry that was not, including those whose upload had been refused.</p>
   <p>In a Gradle build with the limit at 1 and the only slot held open, a build that stored entries printed one warning, <code>Could not store entry ... response status 429: Too Many Requests</code>, then <code>The remote build cache was disabled during the build due to errors.</code> It ended with <code>BUILD SUCCESSFUL</code>, and Gradle did not retry. The build after it, with the slot free, printed no warning.</p>
 
-  <p class="muted-note">Tested with FosterStack Cache 0.2.1 on macOS (arm64), Gradle 9.8.0, Java 21.</p>
 
   <p class="muted-note">Related: <a href="/migrate-build-cache-node/">Gradle and Maven setup</a> and <a href="/jenkins-ci-build-cache/">Jenkins and CI build cache</a>. Full detail is in the <a href="https://github.com/fosterstack/cache/blob/main/docs/docker-deploy.md">Docker deploy guide</a>.</p>
   <div class="cta-row">
