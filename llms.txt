@@ -47,7 +47,6 @@ So the exact bytes you deploy are verifiable against the CI run that produced th
 - [Verify a release yourself](https://fosterstack.com/verify-a-release/): Verify a FosterStack Cache v0.3.0 release yourself with cosign, gh and jq: image signatures, signed file lists, digests, provenance and the parts list.
 - [FIPS 140-3 build cache](https://fosterstack.com/fips-140-3-build-cache/): Run the FIPS build of FosterStack Cache, which uses Go's validated FIPS 140-3 module, and confirm FIPS mode from the startup log and status page. Real output.
 - [Reset a build cache](https://fosterstack.com/reset-gradle-build-cache/): There is no purge button. How to empty a self-hosted Gradle and Maven build cache with Docker, Compose, Kubernetes or a plain binary, tested on 0.2.1.
-- [Changelog](https://fosterstack.com/changelog/): Release notes for FosterStack Cache v0.1.0, v0.2.1 and v0.2.2, quoted from GitHub, shortened where marked, and a note that no release was published for v0.2.0.
 - [Pricing](https://fosterstack.com/pricing/): FosterStack Cache pricing. Free is the full product under MIT. Team $49 a month, Business $199 a month, Compliance $499 a month billed annually. Security patches are never withheld from Free. Paid tiers are described here, not sold.
 - [For regulated markets](https://fosterstack.com/regulated/): Evidence and validated crypto for your compliance program: a FIPS build using Go's validated FIPS 140-3 module, with public release evidence.
 - [Build cache size limit, eviction and a full disk](https://fosterstack.com/build-cache-eviction-size-limit/): How the FosterStack Cache size cap and eviction work, and what a full disk does to uploads, reads and builds. Real runs on 0.2.1, with what to alert on.
@@ -100,7 +99,7 @@ So the exact bytes you deploy are verifiable against the CI run that produced th
 
 ## Platform support
 
-- Binaries: `linux/amd64` and `linux/arm64`. From v0.3.0 there is no macOS archive; on a Mac, run the Linux image under Docker Desktop.
+- Binaries: `linux/amd64` and `linux/arm64`. There is no macOS archive; on a Mac, run the Linux image under Docker Desktop.
 - FIPS binaries: `linux/amd64`, `linux/arm64`.
 - Container images: multi-arch manifests covering `linux/amd64` and `linux/arm64`.
 - Windows is not built and not planned; use WSL2, which is `linux/amd64`.

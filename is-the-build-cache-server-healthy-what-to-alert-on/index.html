@@ -134,7 +134,7 @@
   - job_name: fscache
     static_configs:
       - targets: [&#x27;cache.example.com:8080&#x27;]</code></pre>
-  <p>This is a plain example. Use your own address, and HTTPS if a proxy fronts the server. From v0.3.0, with the server's own TLS (<code>FSCACHE_TLS_CERT</code> and <code>FSCACHE_TLS_KEY</code>) the <code>/healthz</code> check moves to <code>https://</code> too.</p>
+  <p>This is a plain example. Use your own address, and HTTPS if a proxy fronts the server. With the server's own TLS (<code>FSCACHE_TLS_CERT</code> and <code>FSCACHE_TLS_KEY</code>) the <code>/healthz</code> check moves to <code>https://</code> too.</p>
 
   <h3>The metrics</h3>
   <p>These are the names a running 0.2.1 server reports:</p>

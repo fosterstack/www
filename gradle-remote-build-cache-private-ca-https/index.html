@@ -103,7 +103,7 @@
   </ul>
 
   <h2>What the six runs showed</h2>
-  <p>Before v0.3.0 the server speaks plain HTTP only, so HTTPS comes from a TLS front end; from v0.3.0 the server can hold the certificate itself (see the end of this page). Our test used a small TLS proxy; for a real nginx setup see <a href="/build-cache-docker-compose-production/">production Docker Compose with nginx and TLS</a>. The certificate came from a private test CA. The address was <code>https://127.0.0.1:18443/</code>, and the certificate names that IP address.</p>
+  <p>HTTPS can come from a TLS front end, or the server can hold the certificate itself (see the end of this page). Our test used a small TLS proxy; for a real nginx setup see <a href="/build-cache-docker-compose-production/">production Docker Compose with nginx and TLS</a>. The certificate came from a private test CA. The address was <code>https://127.0.0.1:18443/</code>, and the certificate names that IP address.</p>
   <p>Every build ended with <code>BUILD SUCCESSFUL</code> except run 5, which is the one that was meant to fail. The cache server had no login, so runs 3 to 6 read the entry that run 2 stored. Runs 1 to 4 ran <code>gradle compileJava</code>; runs 5 and 6 ran <code>gradle test</code>, because they needed Maven Central.</p>
   <div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
     <thead><tr><th>Run</th><th>Trust setting</th><th>Result</th></tr></thead>
@@ -154,7 +154,7 @@ openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out s
   <p>The certificate has to name the address your builds use.</p>
 
   <h2>If it still does not work</h2>
-  <p>Work through <a href="/gradle-remote-cache-not-working/">Gradle remote build cache not working</a>. For the server side of HTTPS, see <a href="/build-cache-docker-compose-production/">production Docker Compose with nginx and TLS</a>, which also covers, from v0.3.0, the server's own certificate (<code>FSCACHE_TLS_CERT</code> and <code>FSCACHE_TLS_KEY</code>).</p>
+  <p>Work through <a href="/gradle-remote-cache-not-working/">Gradle remote build cache not working</a>. For the server side of HTTPS, see <a href="/build-cache-docker-compose-production/">production Docker Compose with nginx and TLS</a>, which also covers the server's own certificate (<code>FSCACHE_TLS_CERT</code> and <code>FSCACHE_TLS_KEY</code>).</p>
 
   <p class="muted-note">Tested with FosterStack Cache 0.2.1 behind a test TLS proxy on macOS (arm64, Java 27), and 0.2.2 on a GitHub-hosted Linux machine (Java 27), Gradle 9.8.0. The Linux runs matched the table; the combined store there held 121 certificates, since the count depends on your Java build. <a href="https://github.com/fosterstack/www/actions/runs/38037262366">The run and its log are public</a>.</p>
 </main>

@@ -97,7 +97,7 @@
   <h2>What to bring across</h2>
   <p>On a machine with internet access, download these from the release page:</p>
   <ul class="trust">
-    <li>The archive for your platform, for example <code>fscache_X.Y.Z_linux_amd64.tar.gz</code>, or <code>fscache-fips_X.Y.Z_linux_amd64.tar.gz</code> for the FIPS build. From v0.3.0 the archives are for Linux only (amd64 and arm64). There is no macOS archive; on a Mac, use the Linux image under Docker Desktop.</li>
+    <li>The archive for your platform, for example <code>fscache_X.Y.Z_linux_amd64.tar.gz</code>, or <code>fscache-fips_X.Y.Z_linux_amd64.tar.gz</code> for the FIPS build. The archives are for Linux only (amd64 and arm64). There is no macOS archive; on a Mac, use the Linux image under Docker Desktop.</li>
     <li><code>checksums.txt</code> and <code>checksums.txt.bundle</code>, which is the signature over the checksums.</li>
     <li><code>cosign</code>, the signature checker. It is one static binary and will not be on a fresh isolated machine.</li>
     <li>If you run containers: the image as a tar file, for example <code>crane pull ghcr.io/fosterstack/cache:X.Y.Z fscache-X.Y.Z.tar</code>, and <code>:X.Y.Z-fips</code> for the FIPS image. There are two images, production and <code>-fips</code>; v0.3.0 has no <code>-debug</code> image. Verify the image with <code>cosign verify</code> before you export it, while you still have registry access (<a href="/verify-a-release/">verify a release yourself</a> has the command). Images are published for both <code>linux/amd64</code> and <code>linux/arm64</code>. Across a gap you pick one by hand, so pull on a machine of the destination type, or add <code>--platform</code>.</li>
@@ -112,7 +112,6 @@ cosign verify-blob --key release.rsa.pub --bundle checksums.txt.bundle checksums
 sha256sum -c &lt;(grep "fscache_X.Y.Z_linux_amd64.tar.gz" checksums.txt | grep -v sbom)</code></pre>
   <p><code>release.rsa.pub</code> is our release public key. Make it, and check it, with the key check in the first step of <a href="/verify-a-release/#check-the-release-key">verify a release yourself</a>, before you run the commands above.</p>
   <p><code>grep -v sbom</code> drops the SBOM line, because that file is not carried across.</p>
-  <p>These steps are for v0.3.0 and later. For v0.2.x, use the <a href="https://github.com/fosterstack/cache/blob/v0.2.2/docs/verify-images.md">image verification guide</a>, but set <code>VER</code> to your version (for example <code>VER=0.2.2</code>) instead of running its first command.</p>
   <p>Both steps matter. The checksum alone only shows the archive matches a file you carried beside it. The signature is what ties that file to us.</p>
 
   <h2>Install on the isolated side</h2>
@@ -120,7 +119,7 @@ sha256sum -c &lt;(grep "fscache_X.Y.Z_linux_amd64.tar.gz" checksums.txt | grep -
   <p>For containers:</p>
   <pre tabindex="0"><code>docker load -i fscache-X.Y.Z.tar
 docker run -d -p 127.0.0.1:8080:8080 -v fscache-data:/home/nonroot ghcr.io/fosterstack/cache:X.Y.Z</code></pre>
-  <p>Serve HTTPS in real use, because Gradle sends the password with every request: put a proxy in front, or from v0.3.0 set <code>FSCACHE_TLS_CERT</code> and <code>FSCACHE_TLS_KEY</code>. The <a href="https://github.com/fosterstack/cache/blob/main/docs/offline-install.md">offline install guide</a> has the full detail, including what to do for later upgrades.</p>
+  <p>Serve HTTPS in real use, because Gradle sends the password with every request: put a proxy in front, or set <code>FSCACHE_TLS_CERT</code> and <code>FSCACHE_TLS_KEY</code>. The <a href="https://github.com/fosterstack/cache/blob/main/docs/offline-install.md">offline install guide</a> has the full detail, including what to do for later upgrades.</p>
 
   <h2>It does not call out</h2>
   <p>The server sends no telemetry and has no update or licence check, so it behaves the same with no route to the internet.</p>

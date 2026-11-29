@@ -71,3 +71,7 @@
 /maven-build-cache-let-ci-write-developers-read /gradle-build-cache-ci-writes-developers-read/#maven-build-cache-let-ci-write-developers-read 301
 /maven-build-cache-corporate-proxy/ /gradle-build-cache-corporate-proxy/#maven-build-cache-corporate-proxy 301
 /maven-build-cache-corporate-proxy /gradle-build-cache-corporate-proxy/#maven-build-cache-corporate-proxy 301
+
+# Changelog of releases before v0.3.0 removed: the page redirects to what changes in v0.3.0. Two lines: a rule with a trailing slash does not match the URL without one.
+/changelog/ /whats-new-fosterstack-cache-v0-3-0/ 301
+/changelog /whats-new-fosterstack-cache-v0-3-0/ 301

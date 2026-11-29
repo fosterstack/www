@@ -92,7 +92,7 @@
 </header>
 <main>
   <h1>Verify a FosterStack Cache release yourself</h1>
-  <p>You should not have to take our word for what you run. These steps check five things: the image signatures, the signed file lists, the digest (a hash that identifies one exact image), how the release was built, and its parts list. They use only <code>cosign</code>, <code>gh</code>, <code>curl</code>, <code>jq</code> and <code>sha256sum</code>. They are for v0.3.0 and later. The page is long because each step has its own commands. Do step 1 first, because the later steps use the key it gives you. For v0.2.x, use the <a href="https://github.com/fosterstack/cache/blob/v0.2.2/docs/verify-images.md">image verification guide</a>, but set <code>VER</code> to your version (for example <code>VER=0.2.2</code>) instead of running its first command.</p>
+  <p>You should not have to take our word for what you run. These steps check five things: the image signatures, the signed file lists, the digest (a hash that identifies one exact image), how the release was built, and its parts list. They use only <code>cosign</code>, <code>gh</code>, <code>curl</code>, <code>jq</code> and <code>sha256sum</code>. The page is long because each step has its own commands. Do step 1 first, because the later steps use the key it gives you.</p>
   <p>You need no account to pull the images or to run <code>cosign</code>. Downloading release files with <code>gh</code> needs <code>gh auth login</code>. You can also download them from the release page in a browser.</p>
   <h2>Set the version</h2>
   <pre tabindex="0"><code>VER=0.3.0
