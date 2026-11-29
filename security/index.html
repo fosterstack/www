@@ -106,9 +106,9 @@
   <p>We keep FosterStack Cache patched. Our security response targets: critical and high, 14 days; medium, 30 days; low, the next regular release. The policy is in <a href="https://github.com/fosterstack/cache/blob/main/SECURITY.md">SECURITY.md</a>. Security patches are never withheld from the free tier: the same fix ships to everyone on the same day.</p>
 
   <h2 id="long-term-support-build-cache">Which version gets fixes</h2>
-  <p>"LTS" means a version that keeps getting fixes, so you can stay on it. Today the supported version is the latest minor release: there is no list of older versions that get fixes.</p>
+  <p>Only the latest minor release gets fixes.</p>
   <ul class="trust">
-    <li>To get a fix, move to a supported release.</li>
+    <li>To get a fix, move to the latest release.</li>
     <li>Pin the image to an exact version or digest (the image's unique hash), not <code>latest</code>, so a deploy never changes without you choosing it.</li>
     <li>Upgrade on a routine. A build cache is disposable, so an upgrade that goes wrong costs you slower builds while it refills, not lost work.</li>
     <li>Watch the repository's releases on GitHub. It is the one notice channel, and you can stop at any time. We do not collect email.</li>
