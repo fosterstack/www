@@ -94,10 +94,10 @@
 </header>
 <main>
   <h1>Migrate from Build Cache Node: setup, checklist, checks</h1>
-  <p class="lede">The Develocity Build Cache Node is going away, and your builds still need a remote cache. FosterStack Cache replaces it: run a new server, change one URL, and check that it works, about 30 minutes for Gradle with no data to move.</p>
+  <p class="lede">Gradle has deprecated the Develocity Build Cache Node, and your builds still need a remote cache. FosterStack Cache replaces it: run a new server, change one URL, and check that it works, about 30 minutes for Gradle with no data to move.</p>
 
   <h2>Before you start</h2>
-  <p>A build cache holds copies of things your builds can always rebuild, so there is nothing to export from the old node. Your first build on the new server just fills it. If you have not read why the node is going away, see <a href="/build-cache-node-end-of-life/">Build Cache Node end of life</a>.</p>
+  <p>A build cache holds copies of things your builds can always rebuild, so there is nothing to export from the old node. Your first build on the new server just fills it. If you have not read what Gradle has said about the node, see <a href="/build-cache-node-end-of-life/">Build Cache Node deprecation</a>.</p>
 
   <h2>Step 1: Run the new cache server</h2>
   <pre tabindex="0"><code>docker run -d -p 127.0.0.1:8080:8080 -v fscache-data:/home/nonroot ghcr.io/fosterstack/cache:latest</code></pre>
