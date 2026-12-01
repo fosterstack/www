@@ -4,14 +4,11 @@ Infrastructure worth keeping — and kept patched.
 
 > Maintained continuity for build infrastructure that vendors orphan. Our first
 > product, FosterStack Cache, is a self-hosted remote build cache for Gradle and
-> Maven. It replaces the Develocity Build Cache Node, which Gradle has
-> deprecated: Gradle says its support ends with the Develocity 2027.1 release.
+> Maven. It replaces the Develocity Build Cache Node, which Gradle has deprecated.
 
-Gradle Inc. deprecated the free standalone Develocity Build Cache Node: "its support ends
-with the Develocity 2027.1 release." Gradle also says the node "will no longer be distributed,
-supported or available starting with Develocity 2027.1", and its release notes say support ends
-at the end of 2026. Gradle has not published a date for that release, and
-points users to Develocity Edge. FosterStack Cache
+Gradle Inc. deprecated the free standalone Develocity Build Cache Node: it "will no longer be
+distributed, supported or available starting with Develocity 2027.1." Gradle points users to
+Develocity Edge. FosterStack Cache
 speaks Gradle's documented `HttpBuildCache` protocol and implements the Apache Maven
 Build Cache Extension's remote HTTP mode. Same server, same core. Acceptance tests run
 before every release.

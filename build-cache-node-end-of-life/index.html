@@ -93,16 +93,14 @@
 </header>
 <main>
   <h1>Build Cache Node deprecation: what happens and your options</h1>
-  <p class="lede">Gradle has deprecated the free Develocity Build Cache Node, and says its support ends with the Develocity 2027.1 release. Here is what that means for your builds, and your three options: stay, move to what the vendor points to, or self-host.</p>
+  <p class="lede">Gradle says the free Develocity Build Cache Node "will no longer be distributed, supported or available starting with Develocity 2027.1." Here is what that means for your builds, and your three options: stay, move to what the vendor points to, or self-host.</p>
 
   <h2>What Gradle says</h2>
-  <p>Gradle Inc. says: "The Develocity Build Cache Node has been deprecated, and its support ends with the Develocity 2027.1 release." It tells users to "Migrate to Develocity Edge, which offers remote build caching and is designed for enhanced resiliency, scalability, and easier operation."</p>
-  <p>Gradle's documentation for Develocity 2025.3 says the same from the product side: "Support for the Develocity Build Cache node component will be discontinued with Develocity 2027.1." Gradle has not published a date for the 2027.1 release.</p>
-  <p>Gradle's compatibility page says: "The Develocity Build Cache Node has been deprecated and will no longer be distributed, supported or available starting with Develocity 2027.1." Its Develocity 2025.2 release notes say: "Support for the Develocity Build Cache node component will be discontinued at the end of 2026. This means that versions of Develocity starting with Develocity 2027.1 will no longer support this component."</p>
-  <p class="muted-note">Sources: the vendor's <a href="https://docs.develocity.ai/bcn/21.2/">Build Cache Node notice</a> its <a href="https://docs.develocity.ai/2025.3/using-develocity/build-cache">Develocity 2025.3 build cache page</a>, its <a href="https://docs.develocity.ai/2026.2/miscellaneous/compatibility/">Develocity 2026.2 compatibility page</a> and the <a href="https://develocity.ai/releases/2025.2">Develocity 2025.2 release notes</a>.</p>
+  <p>Gradle has deprecated the node: it "will no longer be distributed, supported or available starting with Develocity 2027.1." Its release notes put that at "the end of 2026"; no date for 2027.1 is published. Gradle points users to Develocity Edge.</p>
+  <p class="muted-note">Sources: the vendor's <a href="https://docs.develocity.ai/2026.2/miscellaneous/compatibility/">compatibility page</a>, <a href="https://develocity.ai/releases/2025.2">2025.2 release notes</a>, <a href="https://docs.develocity.ai/bcn/21.2/">the node's manual</a>.</p>
 
   <h2>What keeps working</h2>
-  <p>You may be wondering whether your builds break. Gradle says the node will no longer be distributed or available starting with Develocity 2027.1, so a server that pulls the image when it starts can no longer get it then. Gradle does not say that a node you already run stops working. What holds for any build cache is that if it is slow, empty or down, the worst case is a slower build, not a wrong one. What changes is that, once the vendor's support ends, any problem with the node becomes yours to solve.</p>
+  <p>From 2027.1 the image can no longer be pulled, so a server that pulls it at start stops getting it; Gradle does not say a running node stops. What holds for any build cache is that if it is slow, empty or down, the worst case is a slower build, not a wrong one. What changes is that, once the vendor's support ends, any problem with the node becomes yours to solve.</p>
 
   <h2>Your three options</h2>
   <div class="cards">
