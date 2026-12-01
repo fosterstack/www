@@ -4,12 +4,12 @@ Infrastructure worth keeping — and kept patched.
 
 > Maintained continuity for build infrastructure that vendors orphan. Our first
 > product, FosterStack Cache, is a self-hosted remote build cache for Gradle and
-> Maven. It replaces the Develocity Build Cache Node, which reaches
-> end of life on December 31, 2026.
+> Maven. It replaces the Develocity Build Cache Node, which Gradle has
+> deprecated: Gradle says its support ends with the Develocity 2027.1 release.
 
-Gradle Inc. deprecated the free standalone Develocity Build Cache Node: no further
-distribution, support, or updates after 2026-12-31. Teams running it on open-source
-Gradle, with no Develocity licence, are orphaned on 2027-01-01. FosterStack Cache
+Gradle Inc. deprecated the free standalone Develocity Build Cache Node: "its support ends
+with the Develocity 2027.1 release." Gradle has not published a date for that release, and
+points users to Develocity Edge. FosterStack Cache
 speaks Gradle's documented `HttpBuildCache` protocol and implements the Apache Maven
 Build Cache Extension's remote HTTP mode. Same server, same core. Acceptance tests run
 before every release.
@@ -21,7 +21,7 @@ So the exact bytes you deploy are verifiable against the CI run that produced th
 
 ## Guides on this site
 
-- [Build Cache Node end of life: what happens and your options](https://fosterstack.com/build-cache-node-end-of-life/): The free Develocity Build Cache Node will no longer be distributed or supported after December 31, 2026. What stops, what keeps working, your three options.
+- [Build Cache Node deprecation: what happens and your options](https://fosterstack.com/build-cache-node-end-of-life/): Gradle has deprecated the free Develocity Build Cache Node, and says its support ends with the Develocity 2027.1 release. What that means, what keeps working, your three options.
 - [Migrate from Build Cache Node: setup, checklist, checks](https://fosterstack.com/migrate-build-cache-node/): Move from the Develocity Build Cache Node to a self-hosted cache: setup steps, a migration checklist with a real run, and what to check in any replacement.
 - [Security policy](https://fosterstack.com/security/): How to report a security problem in FosterStack Cache or this website, what we aim for on fixes, which version is supported, and the signed files we publish.
 - [Verify a release yourself](https://fosterstack.com/verify-a-release/): Verify a FosterStack Cache v0.3.0 release yourself with cosign, gh and jq: image signatures, signed file lists, digests, provenance and the parts list.

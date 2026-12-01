@@ -102,7 +102,7 @@
   <h2>Does it work with Jenkins and other CI systems?</h2>
   <p>Yes. It is a plain web server, so any runner that can reach it can use it, whether that is Jenkins, GitHub Actions or GitLab.</p>
   <h2>How do I move from the free Build Cache Node?</h2>
-  <p>The Build Cache Node is going away, and you want the move to be small. A build cache only holds results your build can rebuild, so there is nothing to copy: start the new server empty and point your builds at it. The <a href="/migrate-build-cache-node/">migration guide</a> has the steps, and <a href="/build-cache-node-end-of-life/">the end of life page</a> explains what the change means for you.</p>
+  <p>Gradle has deprecated the Build Cache Node, and you want the move to be small. A build cache only holds results your build can rebuild, so there is nothing to copy: start the new server empty and point your builds at it. The <a href="/migrate-build-cache-node/">migration guide</a> has the steps, and <a href="/build-cache-node-end-of-life/">the deprecation page</a> explains what the change means for you.</p>
   <h2>Is it free?</h2>
   <p>Yes. Everything you can download today is the free MIT core, including eviction, size limits and metrics. Paid tier features for teams, businesses, and regulated companies are on the way.</p>
   <h2>What happens if the cache is down or empty?</h2>
@@ -131,7 +131,7 @@
     of the documented remote build cache HTTP protocol. Apache Maven is a trademark of the
     Apache Software Foundation; the Maven Build Cache Extension is Apache's project, not
     ours.</p>
-    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="/build-cache-node-end-of-life/">Build Cache Node end of life</a> · <a href="/migrate-build-cache-node/">Migrate</a> · <a href="/build-cache-node-end-of-life/#build-cache-node-faq">FAQ</a> · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
+    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="/build-cache-node-end-of-life/">Build Cache Node deprecation</a> · <a href="/migrate-build-cache-node/">Migrate</a> · <a href="/build-cache-node-end-of-life/#build-cache-node-faq">FAQ</a> · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
   </div>
 </footer>
 </body>
