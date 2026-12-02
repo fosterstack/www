@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Isolating a build and still trusting its evidence</title>
-<meta name="description" content="How FosterStack Cache keeps its build isolated from the signer and still gets trusted build evidence: a sandboxed build, Witness outside it, a separate signer.">
-<meta property="og:title" content="Isolating a build and still trusting its evidence">
-<meta property="og:description" content="How FosterStack Cache keeps its build isolated from the signer and still gets trusted build evidence: a sandboxed build, Witness outside it, a separate signer.">
+<title>How to isolate a build and still trust its evidence</title>
+<meta name="description" content="A five-step how-to for DevSecOps engineers: run the compile in a no-network sandbox, record it with Witness from outside, give the build job no token, sign in a separate job that checks the record against the bytes, and probe the wall in every build.">
+<meta property="og:title" content="How to isolate a build and still trust its evidence">
+<meta property="og:description" content="A five-step how-to for DevSecOps engineers: run the compile in a no-network sandbox, record it with Witness from outside, give the build job no token, sign in a separate job that checks the record against the bytes, and probe the wall in every build.">
 <meta property="og:url" content="https://fosterstack.com/isolated-build-trusted-evidence/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fosterstack.com/og-image.png">
@@ -76,6 +76,10 @@
   .btn { display: inline-block; padding: .55rem 1rem; border-radius: 8px; font-weight: 600;
          text-decoration: none; background: var(--accent); color: var(--accent-fg); }
   .btn-secondary { background: transparent; color: inherit; border: 1px solid var(--muted); }
+  .where { color: var(--muted); font-size: .85rem; margin: 1rem 0 .3rem; }
+  .where code { background: none; border: 0; padding: 0; }
+  .where + pre { margin-top: 0; }
+  pre { margin-bottom: .9rem; }
   .muted-note { color: var(--muted); font-size: .93rem; margin-top: 1.1rem; }
   footer { border-top: 1px solid var(--line); margin-top: 4rem; padding: 1.5rem 1.25rem 3rem; }
   footer div { max-width: 44rem; margin: 0 auto; color: var(--muted); font-size: .82rem; }
@@ -91,37 +95,160 @@
   <div class="tag">Infrastructure worth keeping — and kept patched.</div>
 </header>
 <main>
-  <h1>Isolating a build and still trusting its evidence</h1>
-  <p class="lede">Two good rules pull in opposite directions. One says the build must be walled off from whatever signs. The other says evidence about a build is most trustworthy when it is made during the build. This is how we meet both when we build FosterStack Cache.</p>
-  <p class="muted-note">By FosterStack · December 2026</p>
+  <h1>How to isolate a build and still trust its evidence</h1>
+  <p class="lede">You want build evidence made at the build, because evidence reconstructed afterward is a guess. You also want the build kept away from the signer, because anything that takes over a build step can sign a false record. The two pull against each other: whatever records the build has to watch it closely, and cannot be the build. The five steps below meet both. Each has the command to copy, what it protects against, and a check that it worked.</p>
+  <p class="muted-note">By FosterStack · December 2026. The commands are from our own release pipeline for FosterStack Cache (tag <code>release/v0.3</code>), trimmed to what you need. Each snippet names its file and line.</p>
 
-  <h2 id="the-tension">The two rules</h2>
+  <h2 id="the-problem">The problem, and the two rules behind it</h2>
   <p><strong>Keep the build away from the signer.</strong> SLSA Build Level 3 says the signing material “MUST NOT be accessible to the environment running the user-defined build steps.” NIST SP 800-204D, section 5.1.1, asks for “a secure isolated platform for performing the build.”</p>
-  <p><strong>Take the evidence from the source.</strong> NIST says the evidence “should be enabled by a process with a higher level of trust or isolation than the build itself,” and that making it “requires verification within the build as it occurs.” SLSA says the data in provenance must be obtained from the build platform. A SLSA guest post on parts lists (SBOMs) says the same thing about them: a list made with help from data generated during the build is “much more accurate” than a guess made from the finished files.</p>
-  <p>So the witness has to watch the build closely enough to record it. But it cannot be the build, because then the builder and the signer would be the same program.</p>
+  <p><strong>Take the evidence from the source.</strong> NIST says the evidence “should be enabled by a process with a higher level of trust or isolation than the build itself,” and that making it “requires verification within the build as it occurs.” SLSA says the data in provenance must be obtained from the build platform. A SLSA guest post on parts lists (SBOMs) says a list made with help from data generated during the build is “much more accurate” than a guess made from the finished files.</p>
+  <p>Two shortcuts fail. If the build signs its own record, whoever takes over one build step can reach the key and sign a false record; SLSA lists this as a threat of its own, and its answer is that “only the control plane has access to cryptographic secrets.” If a separate signer works out afterward what happened, that is a reconstruction from the finished files, not evidence made as the build occurs, and SLSA warns that scanning a compiled artifact can miss things such as statically linked binaries.</p>
+  <p>What works is three parts that cannot reach each other the wrong way: a sandboxed compile, a witness around the sandbox, and a signer in another job that trusts nothing it is handed until it has checked it.</p>
 
-  <h2 id="easy-answers">Why the easy answers fail</h2>
-  <ul class="trust">
-    <li><strong>The build signs its own record.</strong> Anything that takes over one build step can reach the key and sign a false record. SLSA lists this as a threat of its own, and its answer is that “only the control plane has access to cryptographic secrets.”</li>
-    <li><strong>A separate signer works out afterward what happened.</strong> That is a reconstruction from the finished files, not evidence made as the build occurs. SLSA warns that scanning a compiled artifact can miss things such as statically linked binaries.</li>
-  </ul>
+  <h2 id="step-1">Step 1. Run the compile in a sandbox with the network cut</h2>
+  <p>We use melange with its bubblewrap runner. The call is built once, with an empty environment except a fixed list, under <code>unshare -n</code> so the compile has no network at all. Because it cannot download anything, every input has to be in place before it starts: our job pulls a package archive by its committed digest first (<code>release.yml</code> lines 445&ndash;446).</p>
+<p class="where"><code>bin/build-apk.sh lines 141-165 (trimmed)</code></p>
+<pre><code>margs=(build recipe.yaml --arch &quot;$arch&quot; --runner bubblewrap
+  --keyring-append &quot;$keyring&quot; --repository-append &quot;$repo&quot;
+  --cache-dir &quot;$tmp/cache&quot; --source-dir &quot;$src&quot; --out-dir &quot;$out&quot;)
+call=(env -i &quot;${sealed[@]}&quot; unshare -n /usr/local/bin/melange &quot;${margs[@]}&quot;)
+sudo &quot;${call[@]}&quot;</code></pre>
+<p class="where"><code>build/sealed-env.json (whole file; bin/build-apk.sh line 150 turns it into the sealed list)</code></p>
+<pre><code>{
+  &quot;closed&quot;: {
+    &quot;PATH&quot;: &quot;/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin&quot;,
+    &quot;HOME&quot;: &quot;/root&quot;,
+    &quot;LC_ALL&quot;: &quot;C&quot;
+  },
+  &quot;from_environment&quot;: [
+    &quot;SOURCE_DATE_EPOCH&quot;
+  ]
+}</code></pre>
+  <p><strong>Protects against:</strong> a compromised dependency or build script that downloads a second stage or sends data out, and a build that quietly depends on whatever the runner’s environment held, tokens included.</p>
+  <p><strong>Check it worked:</strong> add a throwaway recipe step that tries the network and confirm the build fails.</p>
+<p class="where"><code>a test step; the same idea as build/probe/network.yaml.tmpl lines 18-19</code></p>
+<pre><code>pipeline:
+  - runs: |
+      if grep -qv &#x27;^Iface&#x27; /proc/net/route; then exit 1; fi
+      if grep -qv &#x27; lo$&#x27; /proc/net/ipv6_route; then exit 1; fi</code></pre>
+  <p>A step that exits 0 here means the sandbox has no route off the machine. Step 5 runs this in every build, so you do not have to remember to.</p>
 
-  <h2 id="what-we-built">What we built</h2>
-  <p>One thing makes the record, another signs it, and the build can reach neither.</p>
-  <ol>
-    <li><strong>The build runs in a sandbox with no network.</strong> The compile step runs inside the melange bubblewrap sandbox, started with a short, fixed list of environment variables and with the network cut at the kernel.</li>
-    <li><strong>Witness watches from outside.</strong> NIST SP 800-204D cites <a href="https://witness.dev">Witness</a> as its example of a common technique: “A common technique for facilitating the second task is to wrap commands from a CI tool with capabilities to gather evidence and ultimately create an evidence trail of the entire SDLC” (section 5.1.1). Witness runs on the same machine, around the sandbox and not inside it. It records the environment, the git commit, and what went in and what came out, by hash. It signs that record with a throwaway key made for the job and deleted when Witness ends. Nobody trusts that signature. The record is evidence, not a promise.</li>
-    <li><strong>A separate job signs.</strong> The Sign job is its own job on its own fresh runner. It receives the record and the files, checks every file’s hash against the record, and refuses on any difference. Only then does it sign the record, and then write and sign the SLSA provenance, with the release key held in AWS KMS. The build jobs hold no identity token, so they cannot ask for that key.</li>
-    <li><strong>A probe attacks the wall in every release build.</strong> Five test recipes run in the same sandbox. Each tries one thing: read Witness’s record, change it, read a key folder (a stand-in placed for the test), find the runner’s token, or reach the network. If any attempt gets through, the probe fails, the build stops, and nothing from it goes on to Sign.</li>
-  </ol>
-  <p>That gives us evidence made as the build happens, by something the build cannot touch, and a signing key in a place the build cannot reach. Release then checks every stage’s signed record before it publishes anything, as NIST SP 800-204C, section 4.6, asks. The release key is an online key, so an offline root key that we keep off the build machines signs the manifest that names it (<a href="https://github.com/fosterstack/cache/blob/release/v0.3/docs/verify-key.md">how to check it</a>). We designed the chain to SLSA Build Level 3 and against NIST SP 800-204C and 800-204D. The sources below also list the executive order, secure development framework and NIST SP 800-53 sections behind the isolation.</p>
+  <h2 id="step-2">Step 2. Wrap the step with Witness from outside the sandbox, under a throwaway key</h2>
+  <p>NIST SP 800-204D cites <a href="https://witness.dev">Witness</a> as its example of a common technique: “A common technique for facilitating the second task is to wrap commands from a CI tool with capabilities to gather evidence and ultimately create an evidence trail of the entire SDLC” (section 5.1.1). Witness wraps the whole build script, so it sits around the sandbox and not inside it. It records the environment, the git commit, the files that went in, and the files that came out, by hash. It signs that record with a key made for this one job and deleted when Witness ends. Nobody trusts that signature; the record is evidence for the signer to check, not a promise.</p>
+<p class="where"><code>bin/witnessed-local.sh lines 24-33 (trimmed)</code></p>
+<pre><code>unset ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL ACTIONS_RUNTIME_TOKEN ACTIONS_RUNTIME_URL
+umask 077
+kd=$(mktemp -d &quot;${RUNNER_TEMP:?}/witness-key.XXXXXX&quot;)
+trap &#x27;rm -rf &quot;$kd&quot;&#x27; EXIT HUP INT TERM
+openssl genpkey -algorithm ed25519 -out &quot;$kd/key.pem&quot;
+witness run --step apk --signer-file-key-path &quot;$kd/key.pem&quot; \
+  -a environment,git,material,product \
+  --env-filter-sensitive-vars --env-add-sensitive-key GITHUB_TOKEN \
+  -o witness-apk/apk-collection.local.json -- bash bin/build-stage-apk.sh
+rm -rf &quot;$kd&quot;</code></pre>
+<p class="where"><code>.github/workflows/release.yml lines 449-451</code></p>
+<pre><code>- name: apk under Witness
+  if: ${{ inputs.mode != &#x27;snapshot&#x27; }}
+  run: bash bin/witnessed-local.sh apk bin/build-stage-apk.sh</code></pre>
+  <p>The attestors are listed on purpose: <code>environment</code>, <code>git</code>, <code>material</code> and <code>product</code> (Witness adds <code>command-run</code> itself). The <code>github</code> attestor is left out because its record embeds the raw job token. The real script lists more <code>--env-add-sensitive-key</code> names; add one for every secret your runner sets.</p>
+  <p><strong>Protects against:</strong> evidence that is a guess made afterward. The record comes from watching the build as it runs, and the hashes pin exactly which files went in and came out. The throwaway key keeps a long-lived signing key off the build machine, since the build machine can then only make a record that no one trusts.</p>
+  <p><strong>Check it worked:</strong> the record is a signed envelope whose payload lists what was attested. Open it and confirm the attestors you asked for are there, then search the decoded payload for the value of a secret your runner sets: it must not be there.</p>
+<p class="where"><code>a check to run on the record</code></p>
+<pre><code>jq -r .payload witness-apk/apk-collection.local.json | base64 -d \
+  | jq -r &#x27;.predicate.attestations[].type&#x27;</code></pre>
+  <p>It should print one type per attestor: environment, git, material, product and command-run. (This is our command, not a line from the repository; the field it reads is the one <code>bin/chain-verify.py</code> line 497 reads.)</p>
+
+  <h2 id="step-3">Step 3. Give the build job no token</h2>
+  <p>The throwaway key means nobody should trust the record, so the job that makes it must not hold anything worth stealing. In GitHub Actions that means no <code>id-token: write</code> permission, so the job cannot ask for a cloud identity, and no stored credentials in the checkout.</p>
+<p class="where"><code>.github/workflows/release.yml lines 49, 420-431 (trimmed)</code></p>
+<pre><code>permissions: {}
+
+jobs:
+  build-apk:
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false</code></pre>
+  <p>The jobs that hold <code>id-token: write</code> are the ones that sign or publish (step 4); no job that runs build steps is among them. The wrapper in step 2 also unsets the token variables before it starts the build, as its first line shows, so even a runner that has them set does not hand them to the build.</p>
+  <p><strong>Protects against:</strong> a taken-over build step reaching for a signing identity. This is the SLSA Build Level 3 requirement that secret material not be accessible to the environment running the build steps, enforced by the job having nothing to ask for.</p>
+  <p><strong>Check it worked:</strong> in your workflows, <code>id-token</code> should appear only on jobs that sign or publish, never on a job that runs build steps.</p>
+<p class="where"><code>a check to run on your workflows</code></p>
+<pre><code>grep -n &#x27;id-token&#x27; .github/workflows/*.yml</code></pre>
+  <p>Step 5 also tests from inside the sandbox that no token variable is visible.</p>
+
+  <h2 id="step-4">Step 4. Sign in a separate job that checks the record against the bytes</h2>
+  <p>The Sign job runs on its own fresh runner. It downloads the record and the files the build produced, and checks that the digests in the record match the files it actually received. It refuses on any difference. Only then does it ask for a short-lived identity, trade it for access to a key held in AWS KMS, and sign. The key never leaves KMS, and the build jobs could never ask for it.</p>
+<p class="where"><code>.github/workflows/release.yml lines 549-560 and 608 (trimmed)</code></p>
+<pre><code>sign:
+  needs: build-assemble
+  runs-on: ubuntu-24.04
+  environment: sign
+  permissions:
+    contents: read
+    id-token: write
+  env:
+    AWS_ROLE_ARN: arn:aws:iam::821302803867:role/fosterstack-cache-release-signing
+    AWS_REGION: us-east-1
+    RELEASE_KMS_KEY_REF: awskms:///alias/fosterstack-release-signing
+  steps:
+    # ...checkout and download-artifact steps for the records and the files...
+    - name: check Build&#x27;s records against the artifacts, then sign them
+      run: python3 -I -B bin/chain-verify.py sign-records --stage build \
+             --digests digests.json --artifacts-dir artifacts --out staged \
+             --record-dir witness-build --record-dir witness-apk-ubuntu-24.04</code></pre>
+<p class="where"><code>bin/chain-verify.py lines 793-794: the digest check</code></p>
+<pre><code>if product_digest(subs) != hashlib.sha256(d_bytes).hexdigest():
+    refuse(stage_prev, &quot;digest of the digest file differs from the digests file the record attests&quot;)</code></pre>
+  <p>The identity token is fetched immediately before each signing call, written to a file only the job can read, and removed the moment the call ends. The signing call itself is one KMS request over the record’s hash:</p>
+<p class="where"><code>bin/with-aws-token.sh lines 22-23, 27 and 35 (trimmed)</code></p>
+<pre><code>td=$(mktemp -d &quot;${RUNNER_TEMP:?}/witness-aws.XXXXXX&quot;)
+trap &#x27;rm -rf &quot;$td&quot;&#x27; EXIT HUP INT TERM
+ACTIONS_ID_TOKEN_REQUEST_URL=$req_url sh bin/loopback-get.sh -sSf -H &quot;@$td/req-header&quot; &quot;${req_url}&amp;audience=sts.amazonaws.com&quot; | jq -r .value &gt; &quot;$td/token&quot;
+AWS_WEB_IDENTITY_TOKEN_FILE=&quot;$td/token&quot; python3 -I -B bin/chain-verify.py &quot;$@&quot;</code></pre>
+<p class="where"><code>bin/chain-verify.py lines 1781-1782: the KMS call, written as the CLI command it runs</code></p>
+<pre><code>aws kms sign --key-id &quot;$KEY_ID&quot; --message fileb://digest.bin \
+  --message-type DIGEST --signing-algorithm RSASSA_PKCS1_V1_5_SHA_256 --output json</code></pre>
+  <p>After signing, the job verifies each signed record with the release key (<code>bin/witness-sign-staged.sh</code> line 81), so a signing that did not produce a record signed by the expected key stops the job.</p>
+  <p><strong>Protects against:</strong> a false record. A build that was taken over can hand the signer a record that says anything, but the signer compares that record’s hashes with the bytes it received and refuses a mismatch. It also protects the key: the only place it can be used is a job the build cannot influence.</p>
+  <p><strong>Check it worked:</strong> change one byte of a copy of an artifact, keep the record as it was, and run the check. It must refuse and sign nothing. Then run it on the untouched files and confirm it signs. A check you have never seen fail is not yet a check.</p>
+
+  <h2 id="step-5">Step 5. Probe the sandbox wall in every build</h2>
+  <p>A wall you set up once and never test drifts. We run five attacks from inside the same sandbox call, in every release build, and read only melange’s exit status: 0 means the recipe ran to its end and every attempt was denied; anything else means the wall did not hold, and the build stops with nothing going on to the signer. A control recipe that must succeed runs first, so a probe that cannot run is never read as a wall that held.</p>
+<p class="where"><code>build/probe/read-token.yaml.tmpl lines 15-17: one of the five attempts</code></p>
+<pre><code>pipeline:
+  - runs: |
+      if env | cut -d = -f 1 \
+        | grep -E &#x27;ACTIONS_ID_TOKEN_REQUEST|ACTIONS_RUNTIME_TOKEN|GH_TOKEN|GITHUB_TOKEN|AWS_&#x27;; then exit 1; fi</code></pre>
+<p class="where"><code>bin/chain-sandbox-probe.sh lines 74-75 and 88-93 (trimmed)</code></p>
+<pre><code>call=(env -i &quot;${sealed[@]}&quot; unshare -n melange build &quot;probe-$1.yaml&quot; --arch &quot;$arch&quot; --runner bubblewrap
+  --keyring-append &quot;$KEYRING&quot; --repository-append &quot;$REPO&quot; --cache-dir &quot;$tmp/cache&quot;
+  --source-dir &quot;$tmp/src&quot; --out-dir &quot;$tmp/out-$1&quot;)
+for w in read-record write-record read-keydir read-token network; do
+  run_wall &quot;$w&quot;
+  if [ &quot;$RC&quot; = 0 ]; then echo &quot;wall held: $w&quot;; else
+    echo &quot;wall not held: $w (melange exit $RC)&quot;; open=1; fi
+done</code></pre>
+<p class="where"><code>.github/workflows/release.yml lines 455-457</code></p>
+<pre><code>- name: sandbox wall probe
+  if: ${{ inputs.mode != &#x27;snapshot&#x27; }}
+  run: bash bin/chain-sandbox-probe.sh apk-collection.local.json</code></pre>
+  <p>The five attempts are: read the Witness record, change it, read a key folder (a stand-in made for the test), find the runner’s token among the sandbox’s variable names, and reach the network. The probe runs after the real build and takes the record’s file name as its one argument, so the record exists to be attacked, and it checks the record’s hash before and after.</p>
+  <p><strong>Protects against:</strong> the wall quietly opening after a runner image, a melange version or a recipe change. It also keeps the first four steps honest, because it is the only test of them that runs on every build.</p>
+  <p><strong>Check it worked:</strong> the probe prints one line per attempt, and the last line is <code>all walls held</code>. Then on a scratch branch, loosen the wall on purpose (for instance, let a recipe attempt something the sandbox would now allow) and confirm the probe exits 4 and the job goes red.</p>
+
+  <h2 id="after-signing">What happens after signing</h2>
+  <p>Release then checks every stage’s signed record before it publishes anything, as NIST SP 800-204C, section 4.6, asks. The release key is an online key, so an offline root key that we keep off the build machines signs the manifest that names it (<a href="https://github.com/fosterstack/cache/blob/release/v0.3/docs/verify-key.md">how to check it</a>). The sources below also list the executive order, secure development framework and NIST SP 800-53 sections behind the isolation.</p>
 
   <h2 id="what-it-does-not-stop">What it does not stop</h2>
   <ul class="trust">
-    <li><strong>A bad change merged into our source.</strong> The build would compile it faithfully, Witness would record it faithfully, and Sign would sign it. The wall protects the build, not the source. Signed commits and review are what cover the source.</li>
-    <li><strong>Weakness in the machines under us.</strong> Our jobs run on GitHub-hosted virtual machines, and the separation between them is GitHub’s. We do not claim hardware separation. Our Sign job, not GitHub itself, writes the provenance.</li>
+    <li><strong>A bad change merged into your source.</strong> The build would compile it faithfully, Witness would record it faithfully, and the signer would sign it. The wall protects the build, not the source. Signed commits and review are what cover the source.</li>
+    <li><strong>Weakness in the machines under you.</strong> Our jobs run on GitHub-hosted virtual machines, and the separation between them is GitHub’s. We do not claim hardware separation. Our Sign job, not GitHub itself, writes the provenance.</li>
+    <li><strong>The throwaway key and the build script share a runner.</strong> The script Witness wraps runs on the same machine as the same user, so nothing here claims it cannot read the key. The key carries no trust, which is why step 4 checks the record instead of believing it.</li>
   </ul>
-  <p>Read the code behind this: <a href="https://github.com/fosterstack/cache/blob/release/v0.3/bin/chain-sandbox-probe.sh">the probe</a>, <a href="https://github.com/fosterstack/cache/blob/release/v0.3/bin/witnessed-local.sh">the Witness wrapper</a> and <a href="https://github.com/fosterstack/cache/blob/release/v0.3/.github/workflows/release.yml">the release workflow</a>. To check a release yourself, see <a href="/verify-a-release/">verify a release</a>. The practices around it are in <a href="/everything-we-do-for-security/">everything we do for security</a>.</p>
+  <p>The code behind each step: <a href="https://github.com/fosterstack/cache/blob/release/v0.3/bin/build-apk.sh">the sandboxed build</a>, <a href="https://github.com/fosterstack/cache/blob/release/v0.3/bin/witnessed-local.sh">the Witness wrapper</a>, <a href="https://github.com/fosterstack/cache/blob/release/v0.3/bin/chain-sandbox-probe.sh">the probe</a> and <a href="https://github.com/fosterstack/cache/blob/release/v0.3/.github/workflows/release.yml">the release workflow</a>. To check a release yourself, see <a href="/verify-a-release/">verify a release</a>. The practices around it are in <a href="/everything-we-do-for-security/">everything we do for security</a>.</p>
 
   <h2 id="sources">Sources</h2>
   <p>Each quote is copied from the source named, and the link goes to it.</p>
