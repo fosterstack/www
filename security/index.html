@@ -115,7 +115,7 @@
   </ul>
 
   <h2>What we sign and publish</h2>
-  <p>You should not have to take our word for what is in a release. Releases are built only in our automated build system (CI), and each one comes with files you can check without an account. The steps every release goes through are listed in <a href="/everything-we-do-for-security/">everything we do for security</a>.</p>
+  <p>You should not have to take our word for what is in a release. Releases are built only in our automated build system (CI), and each one comes with files you can check without an account. The steps every release goes through are listed in <a href="https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md">everything we do for security</a>.</p>
   <ul class="trust">
     <li>Container images, each signed with our release key, which is held in a cloud key service. Each signature is recorded in a public transparency log. Each image also comes with build provenance, a record of how it was built.</li>
     <li><code>checksums.txt</code> with its own signature file.</li>
@@ -123,7 +123,7 @@
     <li>A VEX (vulnerability exploitability exchange) file saying which known vulnerabilities do and do not affect the release.</li>
     <li>A <code>release-manifest.json</code> listing every file and its digest (a hash of its exact contents).</li>
   </ul>
-  <p>The commands that check these files are on <a href="/verify-a-release/">verify a release</a>. The release process is described in <a href="https://github.com/fosterstack/cache/blob/main/RELEASING.md">RELEASING.md</a>.</p>
+  <p>The commands that check these files are on <a href="https://github.com/fosterstack/cache/blob/main/docs/verify-release.md">verify a release</a>. The release process is described in <a href="https://github.com/fosterstack/cache/blob/main/RELEASING.md">RELEASING.md</a>.</p>
   <p>A vulnerability can be disclosed after a release ships, so the current release's images are scanned again every day. When a scan finds one that affects what we already shipped, it raises an issue.</p>
 
   <h2>What the server does with your data</h2>
