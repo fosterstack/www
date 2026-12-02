@@ -99,12 +99,12 @@
   <p>Gradle has deprecated the node: it "will no longer be distributed, supported or available starting with Develocity 2027.1." Its release notes say support ends at "the end of 2026"; no date for 2027.1 is published. Gradle points users to Develocity Edge.</p>
   <p class="muted-note">Sources: the vendor's <a href="https://docs.develocity.ai/2026.2/miscellaneous/compatibility/">compatibility page</a>, <a href="https://develocity.ai/releases/2025.2">2025.2 release notes</a>, <a href="https://docs.develocity.ai/bcn/21.2/">the node's manual</a>.</p>
 
-  <h2>What keeps working</h2>
-  <p>From 2027.1 the image can no longer be pulled, so a server that pulls it at start stops getting it; Gradle does not say a running node stops. What holds for any build cache is that if it is slow, empty or down, the worst case is a slower build, not a wrong one. What changes is that, once the vendor's support ends, any problem with the node becomes yours to solve.</p>
+  <h2 id="what-keeps-working">What keeps working</h2>
+  <p>Develocity publishes the node as a Docker image on Docker Hub, <code>gradle/build-cache-node</code>, and its notice says the node will no longer be distributed or available from 2027.1. Once the image is removed, anything that pulls it from Docker Hub fails to start. In Kubernetes, a new pod (after a restart, a scale-up or a replaced machine) sits in <code>ImagePullBackOff</code>, which means Kubernetes keeps failing to pull the image. With Docker, <code>docker run</code> and Compose cannot pull it. Develocity does not say that a node already running stops. What holds for any build cache is that if it is slow, empty or down, the worst case is a slower build, not a wrong one. What changes is that, once the vendor's support ends, any problem with the node becomes yours to solve.</p>
 
   <h2>Your three options</h2>
   <div class="cards">
-    <div class="card"><h3>1. Stay on the old node</h3><p>It costs nothing, but once the vendor's support ends, keeping it running and keeping it safe is on you.</p></div>
+    <div class="card"><h3>1. Stay on the old node</h3><p>This means hosting the node yourself, on your own registry. Before Develocity removes the image, copy it into your registry. Keep that copy available to every cluster and CI runner that pulls it, or they fail as described under <a href="#what-keeps-working">What keeps working</a>. Once Develocity's support ends, no new releases come, so you patch the image yourself.</p><p>You can also start from the Build Cache Node jar that Develocity publishes, in an image you build. Then you also keep your own copy of the jar and build and patch that image yourself. The libraries inside the jar keep showing up as known security flaws (CVEs) in your dependency scans, with no fixed jar coming.</p></div>
     <div class="card"><h3>2. Move to what the vendor points to</h3><p>Check the vendor's own notice, linked above, for what it offers and what it costs.</p></div>
     <div class="card"><h3>3. Self-host a replacement</h3><p>Same protocol, your servers, no subscription. FosterStack Cache is one such replacement.</p></div>
   </div>
