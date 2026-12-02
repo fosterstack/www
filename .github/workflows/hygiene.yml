@@ -25,7 +25,6 @@ on:
           - server-down
           - android
           - github-actions
-          - verify-release
           - setup-pages
           - howto-pages
           - mac-linux
@@ -184,28 +183,7 @@ jobs:
       - name: timed runs (no cache, cache on and empty, server refused, address that never answers)
         run: BENCH_N=7 BENCH_LIMIT=120 bash bin/bench-server-down.sh
 
-  # How long does the /verify-a-release/ page take a reader on a clean machine? Manual dispatch only, chosen with the "which"
-  # input (compared in this `if` only, never put into a shell command). Each repetition starts a fresh container from a
-  # digest-pinned debian image, installs only what the page names (cosign and gh are checked against pinned sha256 values)
-  # and runs the page's commands word for word, timing every step. The one new thing: the automatic, read-only GITHUB_TOKEN
-  # (not a repository secret, not persisted) is passed to the script, which exports it only for steps 5 to 7, because the
-  # page says those steps need a token. Everything else follows the other jobs: contents: read, no write access.
-  bench-verify-release:
-    needs: proof-watch
-    if: ${{ !cancelled() && ((github.event_name == 'workflow_dispatch' && inputs.which == 'verify-release') || (github.event_name == 'schedule' && needs.proof-watch.outputs.run == 'true')) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: verify a release as the page says, timed, in fresh containers
-        env:
-          TOKEN_FOR_STEPS_5_TO_7: ${{ github.token }}
-        run: bash bin/bench-verify-release.sh
-
-  # How long do the commands on /first-15-minutes-build-cache/ and /maven-remote-build-cache-setup/ take, and does each page say what
+  # How long do the commands on /maven-remote-build-cache-setup/ take, and does the page say what
   # really happens? Manual dispatch only, chosen with the "which" input (compared in this `if` only, never put into a shell command).
   # It runs on the fresh runner VM itself, with no token and no secret (the release files download without a login), contents: read.
   # Gradle, Maven and cosign are downloaded and checked against pinned checksums; the Maven build-cache extension and the Maven plugins
@@ -222,7 +200,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: follow the two setup pages' commands as written, timed, twice
+      - name: follow the Maven setup page's commands as written, timed, twice
         run: bash bin/bench-setup-pages.sh
 
   # End-to-end runs of three how-to pages (laptop-builds-reuse-ci, CI-writes-developers-read, Docker Compose production): the
@@ -852,7 +830,7 @@ jobs:
   # bin/proof-report.sh. After a fully GREEN scheduled run only, it leaves the one-line artifact "proven-release" (tag, run id) that
   # proof-watch reads the next day (so a red run is tried again the next day when the tag is new). Nothing is committed back and no page is edited by a workflow.
   proof-report:
-    needs: [proof-watch, live-check, bench-miss-cost, bench-server-down, bench-verify-release, bench-setup-pages, bench-howto-pages, bench-howto-pages-2, bench-howto-pages-3, bench-k8s-page, bench-ga-page, bench-howto-pages-4, bench-howto-pages-5, bench-howto-pages-6, bench-howto-pages-7, bench-howto-pages-8, bench-howto-pages-9, bench-howto-pages-10, bench-howto-pages-11, bench-howto-pages-12, bench-maclinux-linux-store, bench-maclinux-mac-restore, bench-maclinux-mac-store, bench-maclinux-linux-restore, bench-android, demo-github-actions, proof-selftest]
+    needs: [proof-watch, live-check, bench-miss-cost, bench-server-down, bench-setup-pages, bench-howto-pages, bench-howto-pages-2, bench-howto-pages-3, bench-k8s-page, bench-ga-page, bench-howto-pages-4, bench-howto-pages-5, bench-howto-pages-6, bench-howto-pages-7, bench-howto-pages-8, bench-howto-pages-9, bench-howto-pages-10, bench-howto-pages-11, bench-howto-pages-12, bench-maclinux-linux-store, bench-maclinux-mac-restore, bench-maclinux-mac-store, bench-maclinux-linux-restore, bench-android, demo-github-actions, proof-selftest]
     if: ${{ always() && ((github.event_name == 'schedule' && (needs.live-check.result == 'failure' || needs.live-check.result == 'success' || needs.proof-watch.result == 'failure' || (needs.proof-watch.result == 'success' && (needs.proof-watch.outputs.run == 'true' || startsWith(needs.proof-watch.outputs.reason, 'the newest release tag') || startsWith(needs.proof-watch.outputs.reason, 'release lookup failed'))))) || (github.event_name == 'workflow_dispatch' && inputs.which == 'proof-selftest') || (github.event_name == 'workflow_dispatch' && inputs.which == 'live-check' && (needs.live-check.result == 'failure' || needs.live-check.result == 'success'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
