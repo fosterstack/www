@@ -27,6 +27,7 @@ So the exact bytes you deploy are verifiable against the CI run that produced th
 - [FosterStack Cache FAQ: Gradle, Maven, licence, security](https://fosterstack.com/faq/): Short answers about FosterStack Cache: what it is, which Gradle and Maven setups it works with, its licence, how to verify a release, and what happens if it is down.
 - [Your first 15 minutes with a self-hosted build cache](https://fosterstack.com/first-15-minutes-build-cache/): A checklist from nothing to your first FROM-CACHE with a self-hosted Gradle build cache, with the commands timed in a real run.
 - [Everything FosterStack does for security](https://fosterstack.com/everything-we-do-for-security/): The security practices that run on FosterStack Cache, one line each, with where to check them.
+- [How to sign Witness attestations with an AWS KMS key instead of Fulcio’s 10-minute certificate](https://fosterstack.com/sign-witness-attestations-aws-kms/): Steps to sign Witness records with a KMS key so a long build is not cut off by a 10-minute certificate, and an air-gapped customer can verify with the public key alone.
 
 ## Product
 

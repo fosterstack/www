@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to sign Witness records with KMS, not Fulcio</title>
+<meta name="description" content="Witness with Sigstore Fulcio fails to verify when a build runs past the 10-minute certificate. How to sign with an AWS KMS key instead, and let air-gapped customers verify with the public key alone.">
+<meta property="og:title" content="How to sign Witness records with KMS, not Fulcio">
+<meta property="og:description" content="Witness with Sigstore Fulcio fails to verify when a build runs past the 10-minute certificate. How to sign with an AWS KMS key instead, and let air-gapped customers verify with the public key alone.">
+<meta property="og:url" content="https://fosterstack.com/sign-witness-attestations-aws-kms/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://fosterstack.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FosterStack. Infrastructure worth keeping — and kept patched.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="FosterStack">
+<link rel="canonical" href="https://fosterstack.com/sign-witness-attestations-aws-kms/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #16181d; --muted: #5b6472; --line: #e4e7ec;
+    --accent: #0d7a5f; --accent-fg: #ffffff; --card: #f6f8f9; --warn-bg: #fff7ed; --warn-line: #fdba74;
+    --mark: #0f4d66;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101318; --fg: #e8eaf0; --muted: #98a2b3; --line: #262c36;
+      --accent: #2fbf95; --accent-fg: #08110e; --card: #171c23; --warn-bg: #241a10; --warn-line: #7c4a12;
+      --mark: #e8eaf0;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+  header.site { max-width: 44rem; margin: 0 auto; padding: 1.25rem; display: flex; align-items: baseline; gap: .6rem; }
+  .logo { font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; }
+  .logo span { color: var(--accent); }
+  .logo .mark { width: 1.2em; height: 1.2em; vertical-align: -.24em; margin-right: .4em; }
+  .tag { color: var(--muted); font-size: .85rem; }
+  .notice {
+    background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px;
+    padding: .7rem 1rem; font-size: .92rem; margin: 1.5rem 0 2.5rem;
+  }
+  h1 { font-size: 2rem; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 1rem; }
+  .lede { font-size: 1.12rem; color: var(--muted); margin-bottom: 2rem; }
+  h2 { font-size: 1.25rem; margin: 3rem 0 .9rem; letter-spacing: -.01em; }
+  p + p { margin-top: .8rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .8rem; margin-top: 1rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; }
+  .card h3 { font-size: .98rem; margin-bottom: .35rem; }
+  .card p { font-size: .9rem; color: var(--muted); }
+  ul.trust { list-style: none; margin-top: .5rem; }
+  ul.trust li { padding: .45rem 0 .45rem 1.6rem; position: relative; }
+  ul.trust li::before { content: "✓"; position: absolute; left: .2rem; color: var(--accent); font-weight: 700; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em; }
+  code { background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: .1em .35em; }
+  pre code { background: none; border: 0; padding: 0; color: inherit; font-size: 1em; }
+  button {
+    padding: .7rem 1.3rem; font-size: 1rem; font-weight: 600; cursor: pointer;
+    background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 8px;
+  }
+  button:disabled { opacity: .6; cursor: default; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; margin-top: 1rem; }
+  th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  pre { background: #0f172a; color: #e2e8f0; padding: .9rem 1rem; border-radius: 8px;
+        overflow-x: auto; font-size: .9rem; line-height: 1.5; }
+  .cta-row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.1rem; }
+  .btn { display: inline-block; padding: .55rem 1rem; border-radius: 8px; font-weight: 600;
+         text-decoration: none; background: var(--accent); color: var(--accent-fg); }
+  .btn-secondary { background: transparent; color: inherit; border: 1px solid var(--muted); }
+  .muted-note { color: var(--muted); font-size: .93rem; margin-top: 1.1rem; }
+  footer { border-top: 1px solid var(--line); margin-top: 4rem; padding: 1.5rem 1.25rem 3rem; }
+  footer div { max-width: 44rem; margin: 0 auto; color: var(--muted); font-size: .82rem; }
+  a { color: var(--accent); }
+  code { overflow-wrap: anywhere; }
+  pre code { overflow-wrap: normal; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="logo"><svg class="mark" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><rect x="12" y="14" width="72" height="18" rx="5" fill="var(--mark)"/><rect x="12" y="39" width="48" height="18" rx="5" fill="var(--mark)"/><rect x="12" y="64" width="26" height="18" rx="5" fill="var(--accent)"/></svg>foster<span>stack</span></div>
+  <div class="tag">Infrastructure worth keeping — and kept patched.</div>
+</header>
+<main>
+  <h1>How to sign Witness attestations with an AWS KMS key instead of Fulcio’s 10-minute certificate</h1>
+  <p class="lede">Your build runs under Witness with the Fulcio signer. It passes when the build is short and fails to verify when the build runs past ten minutes. The fix is not a faster build or a split build. It is a signing key that has no clock on it. This is how we did it for our release pipeline, step by step, with the code we run.</p>
+  <p class="muted-note">By FosterStack · December 2026</p>
+
+  <h2 id="the-problem">The problem</h2>
+  <p><a href="https://witness.dev">Witness</a> wraps a command, records what it did, and signs the record. With its Fulcio signer, the signing certificate comes from Sigstore’s Fulcio, and Sigstore says what that costs you: “Fulcio signs X.509 certificates valid for 10 minutes” (<a href="https://docs.sigstore.dev/certificate_authority/overview/">Sigstore, Certificate Authority overview</a>). In our pipeline Witness loaded its Fulcio signer when the command started and took the timestamp when it ended, so a build longer than the ten-minute certificate might not verify. Our first pipeline broke exactly that way.</p>
+  <p>The tempting answer is to cut the build into pieces that each fit inside ten minutes. We tried it. Every cut is another place where files change hands and another record to check, and the code that exists only to keep a clock happy is code someone has to read, test and audit. A key held in a key service has no ten-minute window, so the cuts, and the code behind them, can go. It also changes who can check your releases: a signature made with a plain key is checked with the public key file alone, which works on a network with no route to Sigstore.</p>
+  <p>Witness is not our idea. NIST SP 800-204D, section 5.1.1, says: “A common technique for facilitating the second task is to wrap commands from a CI tool with capabilities to gather evidence and ultimately create an evidence trail of the entire SDLC [8].” Its reference [8] is Witness (<a href="https://doi.org/10.6028/NIST.SP.800-204D">NIST SP 800-204D, February 2024, page 16</a>). Witness’s own site is <a href="https://witness.dev">witness.dev</a>.</p>
+
+  <h2 id="before-you-start">What you need</h2>
+  <ul class="trust">
+    <li>A CI system that can give a job an OpenID Connect identity token (our example is GitHub Actions) and an AWS account that trusts it.</li>
+    <li>Witness, the AWS CLI version 2, <code>openssl</code>, <code>jq</code> and <a href="https://github.com/sigstore/cosign">cosign</a>.</li>
+    <li>About an hour, most of it spent on the AWS role.</li>
+  </ul>
+  <p>The code below is from <a href="https://github.com/fosterstack/cache/tree/release/v0.3">release/v0.3 of FosterStack Cache</a>, trimmed to what you need.</p>
+
+  <h2 id="steps">The steps</h2>
+
+  <h3 id="step-1">1. Confirm the clock is your problem</h3>
+  <p>Look for the Fulcio signer in your Witness command and for a step that runs longer than ten minutes.</p>
+<pre><code>grep -rn -e '--signer-fulcio' .github bin</code></pre>
+  <p><strong>What it protects against:</strong> fixing the wrong thing. A record that fails for another reason, such as a changed digest, will not be cured by a new key.</p>
+  <p><strong>Check it worked:</strong> the search finds your Fulcio flag, and the job’s time in the CI log is over ten minutes. After step 4, the same search finds nothing.</p>
+
+  <h3 id="step-2">2. Make an RSA key in KMS and publish its public half</h3>
+  <p>Create the key in AWS KMS with the key type RSA 4096 and the usage Sign and verify. We name the algorithm on every call and refuse a key that does not list it: <code>RSASSA_PKCS1_V1_5_SHA_256</code>. Then export the public key. You give this file to everyone who will verify your releases.</p>
+<pre><code>aws kms get-public-key --key-id alias/fosterstack-release-signing \
+  --query PublicKey --output text | base64 -d \
+  | openssl pkey -pubin -inform DER -out release.rsa.pub</code></pre>
+  <p><strong>What it protects against:</strong> the private half never leaves KMS, so there is no key file in a repository, a runner or a backup to steal.</p>
+  <p><strong>Check it worked:</strong> ask the key what it can do. The answer must list <code>RSASSA_PKCS1_V1_5_SHA_256</code>.</p>
+<pre><code>aws kms get-public-key --key-id alias/fosterstack-release-signing \
+  --query '{SigningAlgorithms:SigningAlgorithms,PublicKey:PublicKey}' --output json</code></pre>
+
+  <h3 id="step-3">3. Let one job, and only that job, reach the key without a stored credential</h3>
+  <p>Give the AWS role a trust policy that accepts your CI’s identity token for one audience, <code>sts.amazonaws.com</code>, and for one repository and one environment. Then give only the signing job permission to ask for a token. Our signing job:</p>
+<pre><code>sign:
+  runs-on: ubuntu-24.04
+  environment: sign
+  permissions:
+    contents: read
+    id-token: write
+  env:
+    AWS_ROLE_ARN: arn:aws:iam::&lt;ACCOUNT_ID&gt;:role/fosterstack-cache-release-signing
+    AWS_REGION: us-east-1
+    RELEASE_KMS_KEY_REF: awskms:///alias/fosterstack-release-signing</code></pre>
+  <p>Inside it, one signing call gets a fresh token, hands it to the AWS CLI through a file, and removes the file when the call ends:</p>
+<pre><code>printf 'Authorization: bearer %s\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" &gt; "$td/req-header"
+curl -sSf -H "@$td/req-header" "${ACTIONS_ID_TOKEN_REQUEST_URL}&amp;audience=sts.amazonaws.com" \
+  | jq -r .value &gt; "$td/token"
+AWS_WEB_IDENTITY_TOKEN_FILE="$td/token" aws kms sign ...   # step 5
+rm -rf "$td"</code></pre>
+  <p>Ours goes through a small loopback helper instead of calling <code>curl</code> directly, so the request token never appears in a process’s arguments.</p>
+  <p><strong>What it protects against:</strong> a stored AWS key that leaks, and a build step that asks for the signing key. Our build jobs declare only <code>contents: read</code>, so they cannot ask for a token at all.</p>
+  <p><strong>Check it worked:</strong> in the signing job, <code>aws sts get-caller-identity</code> names the signing role. In a build job, the request for a token fails.</p>
+
+  <h3 id="step-4">4. In the build job, record with a throwaway key and no Fulcio</h3>
+  <p>Make a key that lives for this one job, hand its path to Witness, and delete it afterwards. Nothing trusts this signature. It only lets Witness finish; the trusted signature is made in step 5.</p>
+<pre><code>unset ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL AWS_WEB_IDENTITY_TOKEN_FILE AWS_ROLE_ARN
+umask 077
+kd=$(mktemp -d "${RUNNER_TEMP:?}/witness-key.XXXXXX")
+trap 'rm -rf "$kd"' EXIT HUP INT TERM
+openssl genpkey -algorithm ed25519 -out "$kd/key.pem"
+witness run --step build --signer-file-key-path "$kd/key.pem" \
+  -a environment,git,material,product \
+  --env-filter-sensitive-vars \
+  -o witness-build/build-collection.local.json -- bash build.sh</code></pre>
+  <p>Witness can also sign with KMS directly. Its documentation says “The KMS signer currently supports AWS KMS and GCP KMS” and gives the AWS form <code>awskms://$ENDPOINT/$KEYID</code>, used as <code>--signer-kms-ref</code> (<a href="https://witness.dev/docs/docs/signers/kms">Witness, KMS signer</a>). If the build job may hold a signing role, that one flag replaces steps 4 and 5. We kept the signer out of the build job, so we use two.</p>
+  <p><strong>What it protects against:</strong> the ten-minute window is gone, because no certificate is fetched. The build job holds no identity token and no key that anyone trusts, so a hijacked build step cannot sign.</p>
+  <p><strong>Check it worked:</strong> run the step with <code>sleep 700</code> in it. It finishes and leaves <code>build-collection.local.json</code>. A Fulcio-signed run of the same step is the one that may fail to verify.</p>
+
+  <h3 id="step-5">5. In the signing job, check the record against the files, then sign it with KMS</h3>
+  <p>The signing job receives the record and the build’s output files. It must first compare every digest in the record with the files it holds, and refuse on any difference. Ours does this in <code>chain-verify.py sign-records</code>. Only then does it sign. A DSSE record is signed over its “pre-authentication encoding”: the text <code>DSSEv1</code>, the length and type of the payload, then the payload. KMS signs the SHA-256 of that.</p>
+<pre><code>jq -r .payload witness-build/build-collection.local.json | base64 -d &gt; rec.payload
+T=application/vnd.in-toto+json
+{ printf 'DSSEv1 %d %s %d ' "${#T}" "$T" "$(wc -c &lt; rec.payload)"; cat rec.payload; } &gt; pae.bin
+openssl dgst -sha256 -binary pae.bin &gt; digest.bin
+aws kms sign --key-id alias/fosterstack-release-signing \
+  --message fileb://digest.bin --message-type DIGEST \
+  --signing-algorithm RSASSA_PKCS1_V1_5_SHA_256 \
+  --query Signature --output text | base64 -d &gt; rec.sig</code></pre>
+  <p><strong>What it protects against:</strong> a build that records one thing and ships another. The record is only signed when the files match it, and the key never meets the build.</p>
+  <p><strong>Check it worked:</strong> change one byte of a file and run the signing job again. It must stop before <code>aws kms sign</code>.</p>
+
+  <h3 id="step-6">6. Put the signature in a public log</h3>
+  <p>We also write every signature to Rekor, Sigstore’s public log, and our signing step refuses to finish without the entry: it posts once, retries six times on a network error or a server error, then stops. The log is optional for whoever verifies, which is how an offline network can still check the release (step 8).</p>
+  <p><strong>What it protects against:</strong> a signature made with your key that you did not make. It shows up in a log anyone can read.</p>
+  <p><strong>Check it worked:</strong> a connected customer’s <code>cosign verify-blob</code> in step 8 passes with the bundle and no flag that skips the log.</p>
+
+  <h3 id="step-7">7. Sign the key itself with an offline root</h3>
+  <p>One long-lived signing key is the price of this design (see below). So an offline root key, kept off every build machine, signs a small manifest that names the signing key and the time it is valid. Ours has the fields <code>public_key</code>, <code>key_id</code>, <code>valid_from</code>, <code>valid_to</code> and <code>revoked_at</code>. Publish the manifest and its signature with every release.</p>
+  <p><strong>What it protects against:</strong> a rotated or revoked signing key. Customers pin the root, not the signing key, so you can replace the signing key without asking anyone to trust a new file.</p>
+  <p><strong>Check it worked:</strong> step 8, first command.</p>
+
+  <h3 id="step-8">8. Verify as a customer with no network</h3>
+  <p>Fetch the root public key and the manifest, then check the key before you trust a signature made with it (<a href="https://github.com/fosterstack/cache/blob/release/v0.3/docs/verify-key.md">Check the release key</a>):</p>
+<pre><code>cosign verify-blob --key release-key-root.pub --signature release-key-manifest.sig \
+  --insecure-ignore-tlog release-key-manifest.json
+jq -r .public_key release-key-manifest.json &gt; release.rsa.pub</code></pre>
+  <p>Run the second command only when the first prints <code>Verified OK</code>. Then check the current time against <code>valid_from</code>, <code>valid_to</code> and <code>revoked_at</code> in the manifest. Now check what you downloaded (<a href="https://github.com/fosterstack/cache/blob/release/v0.3/docs/verify-release.md">Verify a FosterStack Cache release</a>). With no network, add <code>--insecure-ignore-tlog</code> to skip the Rekor entry:</p>
+<pre><code>cosign verify-blob --key release.rsa.pub --insecure-ignore-tlog \
+  --bundle production.sbom.json.bundle production.sbom.json</code></pre>
+  <p>A Witness record needs no cosign at all. Its signature is the one from step 5, so it checks with <code>openssl</code> and the public key over the same <code>pae.bin</code> you built there:</p>
+<pre><code>openssl dgst -sha256 -verify release.rsa.pub -signature rec.sig pae.bin</code></pre>
+  <p><strong>What it protects against:</strong> a customer having to trust a network, a certificate chain or us. The checks use one public key file.</p>
+  <p><strong>Check it worked:</strong> each command prints <code>Verified OK</code>. Change one byte of the file and each one fails. The same steps, written for a release of ours, are on <a href="/verify-a-release/">verify a release</a>.</p>
+
+  <h2 id="the-trade">What you take on</h2>
+  <ul class="trust">
+    <li><strong>One long-lived key.</strong> A Fulcio certificate expires in ten minutes whether or not anything went wrong. A KMS key does not. It never leaves KMS and is reached only by federation, and the job that can use it runs only for a release tag (it sits in its own CI environment, <code>sign</code>), but it is one key for as long as it is valid.</li>
+    <li><strong>Rotation is yours.</strong> Rotating the release key means a new manifest signed by the offline root.</li>
+    <li><strong>You give up Fulcio’s identity story.</strong> There is no certificate saying which workflow signed. The proof is the key, the digest check in step 5 and the log entry.</li>
+  </ul>
+
+  <h2 id="sources">Sources</h2>
+  <p>Each quote is copied from the source named, and the link goes to it.</p>
+  <table>
+    <thead><tr><th>Source</th><th>What it says</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://docs.sigstore.dev/certificate_authority/overview/">Sigstore, Certificate Authority overview</a></td><td><p>“Based on an OpenID Connect email address, Fulcio signs X.509 certificates valid for 10 minutes.”</p></td></tr>
+      <tr><td><a href="https://doi.org/10.6028/NIST.SP.800-204D">NIST SP 800-204D (February 2024), section 5.1.1, Secure Build, page 16</a></td><td><p>“A common technique for facilitating the second task is to wrap commands from a CI tool with capabilities to gather evidence and ultimately create an evidence trail of the entire SDLC [8].”</p><p>Reference [8]: “Testify/Witness (2023) Witness - Secure Your Supply Chain.” (https://github.com/testifysec/witness/)</p></td></tr>
+      <tr><td><a href="https://witness.dev">Witness</a></td><td><p>The project’s main page. Its command reference lists the Fulcio flags (<code>--signer-fulcio-url</code>) and the KMS flag (<code>--signer-kms-ref</code>) on <a href="https://github.com/in-toto/witness/blob/main/docs/commands.md">one page</a>.</p></td></tr>
+      <tr><td><a href="https://witness.dev/docs/docs/signers/kms">Witness, KMS signer</a></td><td><p>“The KMS signer currently supports AWS KMS and GCP KMS.” “The URI format for AWS KMS is <code>awskms://$ENDPOINT/$KEYID</code>”</p></td></tr>
+      <tr><td><a href="https://github.com/fosterstack/cache/blob/release/v0.3/docs/verify-release.md">verify-release.md</a> and <a href="https://github.com/fosterstack/cache/blob/release/v0.3/docs/verify-key.md">verify-key.md</a></td><td><p>Our customer guides, the source of step 8.</p></td></tr>
+    </tbody>
+  </table>
+</main>
+<footer>
+  <div>
+    <p>FosterStack is not affiliated with, endorsed by, or sponsored by Gradle Inc.
+    "Gradle" and "Develocity" are trademarks of Gradle Inc., used here only to identify
+    compatibility. FosterStack contains no Gradle Inc. code; it is a clean-room implementation
+    of the documented remote build cache HTTP protocol. Apache Maven is a trademark of the
+    Apache Software Foundation; the Maven Build Cache Extension is Apache's project, not
+    ours.</p>
+    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
+  </div>
+</footer>
+</body>
+</html>
