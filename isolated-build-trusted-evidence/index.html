@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isolating a build and still trusting its evidence</title>
+<meta name="description" content="How FosterStack Cache keeps its build isolated from the signer and still gets trusted build evidence: a sandboxed build, Witness outside it, a separate signer.">
+<meta property="og:title" content="Isolating a build and still trusting its evidence">
+<meta property="og:description" content="How FosterStack Cache keeps its build isolated from the signer and still gets trusted build evidence: a sandboxed build, Witness outside it, a separate signer.">
+<meta property="og:url" content="https://fosterstack.com/isolated-build-trusted-evidence/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://fosterstack.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FosterStack. Infrastructure worth keeping — and kept patched.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="FosterStack">
+<link rel="canonical" href="https://fosterstack.com/isolated-build-trusted-evidence/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #16181d; --muted: #5b6472; --line: #e4e7ec;
+    --accent: #0d7a5f; --accent-fg: #ffffff; --card: #f6f8f9; --warn-bg: #fff7ed; --warn-line: #fdba74;
+    --mark: #0f4d66;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101318; --fg: #e8eaf0; --muted: #98a2b3; --line: #262c36;
+      --accent: #2fbf95; --accent-fg: #08110e; --card: #171c23; --warn-bg: #241a10; --warn-line: #7c4a12;
+      --mark: #e8eaf0;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+  header.site { max-width: 44rem; margin: 0 auto; padding: 1.25rem; display: flex; align-items: baseline; gap: .6rem; }
+  .logo { font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; }
+  .logo span { color: var(--accent); }
+  .logo .mark { width: 1.2em; height: 1.2em; vertical-align: -.24em; margin-right: .4em; }
+  .tag { color: var(--muted); font-size: .85rem; }
+  .notice {
+    background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px;
+    padding: .7rem 1rem; font-size: .92rem; margin: 1.5rem 0 2.5rem;
+  }
+  h1 { font-size: 2rem; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 1rem; }
+  .lede { font-size: 1.12rem; color: var(--muted); margin-bottom: 2rem; }
+  h2 { font-size: 1.25rem; margin: 3rem 0 .9rem; letter-spacing: -.01em; }
+  p + p { margin-top: .8rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .8rem; margin-top: 1rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; }
+  .card h3 { font-size: .98rem; margin-bottom: .35rem; }
+  .card p { font-size: .9rem; color: var(--muted); }
+  ul.trust { list-style: none; margin-top: .5rem; }
+  ul.trust li { padding: .45rem 0 .45rem 1.6rem; position: relative; }
+  ul.trust li::before { content: "✓"; position: absolute; left: .2rem; color: var(--accent); font-weight: 700; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em; }
+  code { background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: .1em .35em; }
+  pre code { background: none; border: 0; padding: 0; color: inherit; font-size: 1em; }
+  button {
+    padding: .7rem 1.3rem; font-size: 1rem; font-weight: 600; cursor: pointer;
+    background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 8px;
+  }
+  button:disabled { opacity: .6; cursor: default; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; margin-top: 1rem; }
+  th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  pre { background: #0f172a; color: #e2e8f0; padding: .9rem 1rem; border-radius: 8px;
+        overflow-x: auto; font-size: .9rem; line-height: 1.5; }
+  .cta-row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.1rem; }
+  .btn { display: inline-block; padding: .55rem 1rem; border-radius: 8px; font-weight: 600;
+         text-decoration: none; background: var(--accent); color: var(--accent-fg); }
+  .btn-secondary { background: transparent; color: inherit; border: 1px solid var(--muted); }
+  .muted-note { color: var(--muted); font-size: .93rem; margin-top: 1.1rem; }
+  footer { border-top: 1px solid var(--line); margin-top: 4rem; padding: 1.5rem 1.25rem 3rem; }
+  footer div { max-width: 44rem; margin: 0 auto; color: var(--muted); font-size: .82rem; }
+  a { color: var(--accent); }
+  code { overflow-wrap: anywhere; }
+  pre code { overflow-wrap: normal; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="logo"><svg class="mark" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><rect x="12" y="14" width="72" height="18" rx="5" fill="var(--mark)"/><rect x="12" y="39" width="48" height="18" rx="5" fill="var(--mark)"/><rect x="12" y="64" width="26" height="18" rx="5" fill="var(--accent)"/></svg>foster<span>stack</span></div>
+  <div class="tag">Infrastructure worth keeping — and kept patched.</div>
+</header>
+<main>
+  <h1>Isolating a build and still trusting its evidence</h1>
+  <p class="lede">Two good rules pull in opposite directions. One says the build must be walled off from whatever signs. The other says evidence about a build is most trustworthy when it is made during the build. This is how we meet both when we build FosterStack Cache.</p>
+  <p class="muted-note">By FosterStack · December 2026</p>
+
+  <h2 id="the-tension">The two rules</h2>
+  <p><strong>Keep the build away from the signer.</strong> SLSA Build Level 3 says the signing material “MUST NOT be accessible to the environment running the user-defined build steps.” NIST SP 800-204D, section 5.1.1, asks for “a secure isolated platform for performing the build.”</p>
+  <p><strong>Take the evidence from the source.</strong> NIST says the evidence “should be enabled by a process with a higher level of trust or isolation than the build itself,” and that making it “requires verification within the build as it occurs.” SLSA says the data in provenance must be obtained from the build platform. A SLSA guest post on parts lists (SBOMs) says the same thing about them: a list made with help from data generated during the build is “much more accurate” than a guess made from the finished files.</p>
+  <p>So the witness has to watch the build closely enough to record it. But it cannot be the build, because then the builder and the signer would be the same program.</p>
+
+  <h2 id="easy-answers">Why the easy answers fail</h2>
+  <ul class="trust">
+    <li><strong>The build signs its own record.</strong> Anything that takes over one build step can reach the key and sign a false record. SLSA lists this as a threat of its own, and its answer is that “only the control plane has access to cryptographic secrets.”</li>
+    <li><strong>A separate signer works out afterward what happened.</strong> That is a reconstruction from the finished files, not evidence made as the build occurs. SLSA warns that scanning a compiled artifact can miss things such as statically linked binaries.</li>
+  </ul>
+
+  <h2 id="what-we-built">What we built</h2>
+  <p>One thing makes the record, another signs it, and the build can reach neither.</p>
+  <ol>
+    <li><strong>The build runs in a sandbox with no network.</strong> The compile step runs inside the melange bubblewrap sandbox, started with a short, fixed list of environment variables and with the network cut at the kernel.</li>
+    <li><strong>Witness watches from outside.</strong> Witness runs on the same machine, around the sandbox and not inside it. It records the environment, the git commit, and what went in and what came out, by hash. It signs that record with a throwaway key made for the job and deleted when Witness ends. Nobody trusts that signature. The record is evidence, not a promise.</li>
+    <li><strong>A separate job signs.</strong> The Sign job is its own job on its own fresh runner. It receives the record and the files, checks every file’s hash against the record, and refuses on any difference. Only then does it sign the record, and then write and sign the SLSA provenance, with the release key held in AWS KMS. The build jobs hold no identity token, so they cannot ask for that key.</li>
+    <li><strong>A probe attacks the wall in every release build.</strong> Five test recipes run in the same sandbox. Each tries one thing: read Witness’s record, change it, read a key folder (a stand-in placed for the test), find the runner’s token, or reach the network. If any attempt gets through, the probe fails, the build stops, and nothing from it goes on to Sign.</li>
+  </ol>
+  <p>That gives us evidence made as the build happens, by something the build cannot touch, and a signing key in a place the build cannot reach. Release then checks every stage’s signed record before it publishes anything, as NIST SP 800-204C, section 4.6, asks. The release key is an online key, so an offline root key that we keep off the build machines signs the manifest that names it (<a href="https://github.com/fosterstack/cache/blob/release/v0.3/docs/verify-key.md">how to check it</a>). We designed the chain to SLSA Build Level 3 and against NIST SP 800-204C and 800-204D. The sources below also list the executive order, secure development framework and NIST SP 800-53 sections behind the isolation.</p>
+
+  <h2 id="what-it-does-not-stop">What it does not stop</h2>
+  <ul class="trust">
+    <li><strong>A bad change merged into our source.</strong> The build would compile it faithfully, Witness would record it faithfully, and Sign would sign it. The wall protects the build, not the source. Signed commits and review are what cover the source.</li>
+    <li><strong>Weakness in the machines under us.</strong> Our jobs run on GitHub-hosted virtual machines, and the separation between them is GitHub’s. We do not claim hardware separation. Our Sign job, not GitHub itself, writes the provenance.</li>
+  </ul>
+  <p>Read the code behind this: <a href="https://github.com/fosterstack/cache/blob/release/v0.3/bin/chain-sandbox-probe.sh">the probe</a>, <a href="https://github.com/fosterstack/cache/blob/release/v0.3/bin/witnessed-local.sh">the Witness wrapper</a> and <a href="https://github.com/fosterstack/cache/blob/release/v0.3/.github/workflows/release.yml">the release workflow</a>. To check a release yourself, see <a href="/verify-a-release/">verify a release</a>. The practices around it are in <a href="/everything-we-do-for-security/">everything we do for security</a>.</p>
+
+  <h2 id="sources">Sources</h2>
+  <p>Each quote is copied from the source named, and the link goes to it.</p>
+  <table>
+    <thead><tr><th>Section</th><th>What it says</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://slsa.dev/spec/v1.2/build-requirements#provenance-authentic">SLSA v1.2, Build requirements, Build L2, “Provenance is Authentic”</a></td><td><p>“The data in the provenance MUST be obtained from the build platform, either because the generator is the build platform or because the provenance generator reads the data directly from the build platform.”</p></td></tr>
+      <tr><td><a href="https://slsa.dev/spec/v1.2/build-requirements#provenance-unforgeable">SLSA v1.2, Build requirements, Build L3, “Provenance is Unforgeable”</a></td><td><p>“Such secret material MUST NOT be accessible to the environment running the user-defined build steps.”</p></td></tr>
+      <tr><td><a href="https://slsa.dev/spec/v1.2/build-requirements#isolated">SLSA v1.2, Build requirements, Build L3, “Isolated”</a></td><td><p>“It MUST NOT be possible for a build to access any secrets of the build platform, such as the provenance signing key, because doing so would compromise the authenticity of the provenance.”</p></td></tr>
+      <tr><td><a href="https://slsa.dev/spec/v1.2/threats#e-build-process">SLSA v1.2, Threats, “Steal cryptographic secrets (Build L3)”</a></td><td><p>“Builds are isolated from the trusted build platform control plane, and only the control plane has access to cryptographic secrets.”</p></td></tr>
+      <tr><td><a href="https://slsa.dev/blog/2022/05/slsa-sbom#accuracy-and-completeness">SLSA guest post “SBOM + SLSA”, 2 May 2022. A guest post: it says it is not an official SLSA position.</a></td><td><p>“generating an SBOM with the additional help of SLSA attestations leads to a much more accurate SBOM.”</p><p>“if you try to generate an SBOM by scanning compiled artifacts, you may miss things like statically linked binaries that don’t include their dependency metadata.”</p><p>“the ingredient list was generated by observing what was added while the product was made.”</p></td></tr>
+      <tr><td><a href="https://doi.org/10.6028/NIST.SP.800-204D">NIST SP 800-204D (February 2024), section 5.1.1, Secure Build</a></td><td><p>“a secure isolated platform for performing the build” (page 16)</p><p>“the evidence generated should be enabled by a process with a higher level of trust or isolation than the build itself to protect against tampering.” (page 16)</p><p>“The generation of such evidence requires verification within the build as it occurs.” (page 16)</p><p>“signed by a trusted component of the build framework that is not under the control of the developers” (page 16)</p></td></tr>
+      <tr><td><a href="https://doi.org/10.6028/NIST.SP.800-204D">NIST SP 800-204D, section 4.2</a></td><td><p>“The inputs and outputs of each build step should be verified to ensure that the correct steps have been executed by the expected component or entity.” (page 14)</p></td></tr>
+      <tr><td><a href="https://doi.org/10.6028/NIST.SP.800-204D">NIST SP 800-204D, section 5.1.3</a></td><td><p>“online keys (i.e., keys used in an automated fashion) should not be used for any role that clients ultimately trust for files they may install” (page 19)</p></td></tr>
+      <tr><td><a href="https://doi.org/10.6028/NIST.SP.800-204D">NIST SP 800-204D, section 3.2.1</a></td><td><p>“There should be isolated CI/CD environment and elevated administrator credentials for the deployment of applications in clouds.” (page 12)</p></td></tr>
+      <tr><td><a href="https://doi.org/10.6028/NIST.SP.800-204C">NIST SP 800-204C (July 2022), section 4.6</a></td><td><p>“During the build and release process, signing the release artifact during each required CI/CD stage (preferably multi-party signing)” (page 25)</p><p>“During production release, verify that all required signatures (generated with multiple phase keys) are present to ensure that no one bypasses the pipeline.” (page 25)</p></td></tr>
+      <tr><td><a href="https://www.federalregister.gov/documents/2021/05/17/2021-10460/improving-the-nations-cybersecurity">Executive Order 14028 (May 12, 2021), section 4(e)(i)(A)</a></td><td><p>“using administratively separate build environments”</p></td></tr>
+      <tr><td><a href="https://doi.org/10.6028/NIST.SP.800-218">NIST SP 800-218, Secure Software Development Framework 1.1, PO.5.1</a></td><td><p>“Separate and protect each environment involved in software development.”</p></td></tr>
+      <tr><td><a href="https://doi.org/10.6028/NIST.SP.800-53r5">NIST SP 800-53 Rev. 5, SC-39 Process Isolation</a></td><td><p>“Maintain a separate execution domain for each executing system process.”</p><p>“Process isolation technologies, including sandboxing or virtualization, logically separate software and firmware from other software, firmware, and data.”</p></td></tr>
+      <tr><td><a href="https://doi.org/10.6028/NIST.SP.800-53r5">NIST SP 800-53 Rev. 5, SC-39(1) Hardware Separation. We do not claim this one.</a></td><td><p>“Implement hardware separation mechanisms to facilitate process isolation.”</p></td></tr>
+    </tbody>
+  </table>
+</main>
+<footer>
+  <div>
+    <p>FosterStack is not affiliated with, endorsed by, or sponsored by Gradle Inc.
+    "Gradle" and "Develocity" are trademarks of Gradle Inc., used here only to identify
+    compatibility. FosterStack contains no Gradle Inc. code; it is a clean-room implementation
+    of the documented remote build cache HTTP protocol. Apache Maven is a trademark of the
+    Apache Software Foundation; the Maven Build Cache Extension is Apache's project, not
+    ours.</p>
+    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
+  </div>
+</footer>
+</body>
+</html>

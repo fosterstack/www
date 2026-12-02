@@ -27,6 +27,7 @@ So the exact bytes you deploy are verifiable against the CI run that produced th
 - [FosterStack Cache FAQ: Gradle, Maven, licence, security](https://fosterstack.com/faq/): Short answers about FosterStack Cache: what it is, which Gradle and Maven setups it works with, its licence, how to verify a release, and what happens if it is down.
 - [Your first 15 minutes with a self-hosted build cache](https://fosterstack.com/first-15-minutes-build-cache/): A checklist from nothing to your first FROM-CACHE with a self-hosted Gradle build cache, with the commands timed in a real run.
 - [Everything FosterStack does for security](https://fosterstack.com/everything-we-do-for-security/): The security practices that run on FosterStack Cache, one line each, with where to check them.
+- [Isolating a build and still trusting its evidence](https://fosterstack.com/isolated-build-trusted-evidence/): How we keep the build isolated from the signer and still get trusted build evidence: a sandboxed build, Witness watching from outside, a separate job that signs.
 
 ## Product
 
