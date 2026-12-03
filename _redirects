@@ -7,8 +7,8 @@
 # Wave 1 consolidation (approved): each removed page redirects to its survivor. Two lines each: a rule with a trailing slash does not match the URL without one.
 /verify-container-image-signature-cosign/ https://github.com/fosterstack/cache/blob/main/docs/verify-release.md 301
 /verify-container-image-signature-cosign https://github.com/fosterstack/cache/blob/main/docs/verify-release.md 301
-/long-term-support-build-cache/ /security/#long-term-support-build-cache 301
-/long-term-support-build-cache /security/#long-term-support-build-cache 301
+/long-term-support-build-cache/ https://github.com/fosterstack/cache/blob/main/SECURITY.md#supported-versions 301
+/long-term-support-build-cache https://github.com/fosterstack/cache/blob/main/SECURITY.md#supported-versions 301
 
 # Wave 2 consolidation (approved): each removed page redirects to its survivor. Two lines each: a rule with a trailing slash does not match the URL without one.
 
@@ -126,3 +126,5 @@
 /migrate-build-cache-node https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md 301
 /everything-we-do-for-security/ https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md 301
 /everything-we-do-for-security https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md 301
+/security/ https://github.com/fosterstack/cache/blob/main/SECURITY.md 301
+/security https://github.com/fosterstack/cache/blob/main/SECURITY.md 301
