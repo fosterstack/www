@@ -190,7 +190,7 @@ jobs:
     contents: read
     id-token: write
   env:
-    AWS_ROLE_ARN: arn:aws:iam::821302803867:role/fosterstack-cache-release-signing
+    AWS_ROLE_ARN: arn:aws:iam::&lt;ACCOUNT_ID&gt;:role/fosterstack-cache-release-signing
     AWS_REGION: us-east-1
     RELEASE_KMS_KEY_REF: awskms:///alias/fosterstack-release-signing
   steps:
