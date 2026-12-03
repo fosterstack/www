@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Build Cache Node deprecation: what happens and your options</title>
-<meta name="description" content="Gradle has deprecated the free Develocity Build Cache Node, and says its support ends with the Develocity 2027.1 release. What that means, what keeps working, your three options.">
+<meta name="description" content="Gradle has deprecated the free Develocity Build Cache Node, and says its support ends with the Develocity 2027.1 release. What that means, what keeps working, your four options.">
 <meta property="og:title" content="Build Cache Node deprecation: what happens and your options">
-<meta property="og:description" content="Gradle has deprecated the free Develocity Build Cache Node, and says its support ends with the Develocity 2027.1 release. What that means, what keeps working, your three options.">
+<meta property="og:description" content="Gradle has deprecated the free Develocity Build Cache Node, and says its support ends with the Develocity 2027.1 release. What that means, what keeps working, your four options.">
 <meta property="og:url" content="https://fosterstack.com/build-cache-node-end-of-life/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fosterstack.com/og-image.png">
@@ -93,7 +93,7 @@
 </header>
 <main>
   <h1>Build Cache Node deprecation: what happens and your options</h1>
-  <p class="lede">Gradle says the free Develocity Build Cache Node "will no longer be distributed, supported or available starting with Develocity 2027.1." Here is what that means for your builds, and your three options: stay, move to what the vendor points to, or self-host.</p>
+  <p class="lede">Gradle says the free Develocity Build Cache Node "will no longer be distributed, supported or available starting with Develocity 2027.1." Here is what that means for your builds, and your four options: stay on the old container, vendor the old jar, move to what the vendor points to, or self-host.</p>
 
   <h2>What Gradle says</h2>
   <p>Gradle has deprecated the node: it "will no longer be distributed, supported or available starting with Develocity 2027.1." Its release notes say support ends at "the end of 2026"; no date for 2027.1 is published. Gradle points users to Develocity Edge.</p>
@@ -102,15 +102,16 @@
   <h2 id="what-keeps-working">What keeps working</h2>
   <p>Develocity publishes the node as a Docker image on Docker Hub, <code>gradle/build-cache-node</code>, and its notice says the node will no longer be distributed or available from 2027.1. Once the image is removed, anything that pulls it from Docker Hub fails to start. In Kubernetes, a new pod (after a restart, a scale-up or a replaced machine) sits in <code>ImagePullBackOff</code>, which means Kubernetes keeps failing to pull the image. With Docker, <code>docker run</code> and Compose cannot pull it. Develocity does not say that a node already running stops. What holds for any build cache is that if it is slow, empty or down, the worst case is a slower build, not a wrong one. What changes is that, once the vendor's support ends, any problem with the node becomes yours to solve.</p>
 
-  <h2>Your three options</h2>
+  <h2>Your four options</h2>
   <div class="cards">
-    <div class="card"><h3>1. Stay on the old node</h3><p>This means hosting the node yourself, on your own registry. Before Develocity removes the image, copy it into your registry. Keep that copy available to every cluster and CI runner that pulls it, or they fail as described under <a href="#what-keeps-working">What keeps working</a>. Once Develocity's support ends, no new releases come, so you patch the image yourself.</p><p>You can also start from the Build Cache Node jar that Develocity publishes, in an image you build. Then you also keep your own copy of the jar and build and patch that image yourself. The libraries inside the jar can keep showing up as known security flaws (CVEs) in your dependency scans, with no fixed jar coming.</p></div>
-    <div class="card"><h3>2. Move to what the vendor points to</h3><p>Check the vendor's own notice, linked above, for what it offers and what it costs.</p></div>
-    <div class="card"><h3>3. Self-host a replacement</h3><p>Same protocol, your servers, no subscription. FosterStack Cache is one such replacement.</p></div>
+    <div class="card"><h3>1. Stay on the old container</h3><p>Before Develocity removes the image, copy it into your own registry and point every cluster and CI runner at that copy, or new pulls fail (see <a href="#what-keeps-working">What keeps working</a>). Once support ends, no new releases come, so patching it is on you.</p></div>
+    <div class="card"><h3>2. Vendor the old jar</h3><p>Keep your own copy of the Build Cache Node jar that Develocity publishes, and run it directly or in an image you build. You patch it yourself, and its libraries can keep showing up as known security flaws (CVEs) in your scans, with no fixed jar coming.</p></div>
+    <div class="card"><h3>3. Move to what the vendor points to</h3><p>Check the vendor's own notice, linked above, for what it offers and what it costs.</p></div>
+    <div class="card"><h3>4. Self-host a replacement</h3><p>Same protocol, your servers, no subscription. FosterStack Cache is one such replacement.</p></div>
   </div>
 
   <h2>What FosterStack Cache is today</h2>
-  <p>If you pick the third option, you want a replacement that is a small change from what you have. FosterStack Cache is a self-hosted remote build cache for Gradle. It speaks Gradle's own <code>HttpBuildCache</code> protocol, so moving is mostly a URL change. It works with Maven too, through the Apache Maven Build Cache Extension. It is MIT licensed and comes as one static binary or one container image on GitHub's registry. Releases are signed, and the evidence (SBOM, build provenance, vulnerability statements) is public. Everything you can download today is the free core. FosterStack Cache was designed to withstand the highest security requirements without sacrificing feature quality, user or admin friendliness. See <a href="https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md">how we secure it</a>.</p>
+  <p>If you pick the fourth option, you want a replacement that is a small change from what you have. FosterStack Cache is a self-hosted remote build cache for Gradle. It speaks Gradle's own <code>HttpBuildCache</code> protocol, so moving is mostly a URL change. It works with Maven too, through the Apache Maven Build Cache Extension. It is MIT licensed and comes as one static binary or one container image on GitHub's registry. Releases are signed, and the evidence (SBOM, build provenance, vulnerability statements) is public. Everything you can download today is the free core. FosterStack Cache was designed to withstand the highest security requirements without sacrificing feature quality, user or admin friendliness. See <a href="https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md">how we secure it</a>.</p>
 
   <h2 id="build-cache-node-faq">Build Cache Node replacement: questions and answers</h2>
 
