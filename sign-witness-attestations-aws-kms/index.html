@@ -197,7 +197,7 @@ jq -r .public_key release-key-manifest.json &gt; release.rsa.pub</code></pre>
   <p>A Witness record needs no cosign at all. Its signature is the one from step 5, so it checks with <code>openssl</code> and the public key over the same <code>pae.bin</code> you built there:</p>
 <pre><code>openssl dgst -sha256 -verify release.rsa.pub -signature rec.sig pae.bin</code></pre>
   <p><strong>What it protects against:</strong> a customer having to trust a network, a certificate chain or us. The checks use one public key file.</p>
-  <p><strong>Check it worked:</strong> each command prints <code>Verified OK</code>. Change one byte of the file and each one fails. The same steps, written for a release of ours, are on <a href="/verify-a-release/">verify a release</a>.</p>
+  <p><strong>Check it worked:</strong> each command prints <code>Verified OK</code>. Change one byte of the file and each one fails. The same steps, written for a release of ours, are on <a href="https://github.com/fosterstack/cache/blob/main/docs/verify-release.md">verify a release</a>.</p>
 
   <h2 id="the-trade">What you take on</h2>
   <ul class="trust">
