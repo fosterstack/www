@@ -110,7 +110,7 @@
   </div>
 
   <h2>What FosterStack Cache is today</h2>
-  <p>If you pick the third option, you want a replacement that is a small change from what you have. FosterStack Cache is a self-hosted remote build cache for Gradle. It speaks Gradle's own <code>HttpBuildCache</code> protocol, so moving is mostly a URL change. It works with Maven too, through the Apache Maven Build Cache Extension. It is MIT licensed and comes as one static binary or one container image on GitHub's registry. Releases are signed, and the evidence (SBOM, build provenance, vulnerability statements) is public. Everything you can download today is the free core. FosterStack Cache was designed to withstand the highest security requirements without sacrificing feature quality, user or admin friendliness. See <a href="/security/">how we secure it</a>.</p>
+  <p>If you pick the third option, you want a replacement that is a small change from what you have. FosterStack Cache is a self-hosted remote build cache for Gradle. It speaks Gradle's own <code>HttpBuildCache</code> protocol, so moving is mostly a URL change. It works with Maven too, through the Apache Maven Build Cache Extension. It is MIT licensed and comes as one static binary or one container image on GitHub's registry. Releases are signed, and the evidence (SBOM, build provenance, vulnerability statements) is public. Everything you can download today is the free core. FosterStack Cache was designed to withstand the highest security requirements without sacrificing feature quality, user or admin friendliness. See <a href="https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md">how we secure it</a>.</p>
 
   <h2 id="build-cache-node-faq">Build Cache Node replacement: questions and answers</h2>
 
@@ -142,7 +142,7 @@
   <p>No. The server sends no telemetry and needs no connection to FosterStack. It can run on a network with no route to the internet; see the <a href="https://github.com/fosterstack/cache/blob/main/docs/offline-install.md">disconnected network guide</a>.</p>
 
   <h3>Can it store its data in S3 or other object storage?</h3>
-  <p>No. It stores cache entries on a local file system volume, with a small index file beside them. It runs as a single instance, so object storage is not used or supported today. Size the volume from the cache size cap (see the <a href="https://github.com/fosterstack/cache/blob/main/docs/install.md">install guide</a>).</p>
+  <p>No. It stores cache entries on a local file system volume, with a small index file beside them. It runs as a <a href="https://github.com/fosterstack/cache/blob/main/docs/install.md">single instance</a>, so object storage is not used or supported today. <a href="https://github.com/fosterstack/cache/blob/main/docs/docker-deploy.md#sizing">Size the volume</a> from the cache size cap.</p>
 
   <h3>Can I run it on Kubernetes?</h3>
   <p>Yes, with plain manifests in the <a href="https://github.com/fosterstack/cache/blob/main/docs/kubernetes.md">Kubernetes guide</a>. There is no Helm chart.</p>
