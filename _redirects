@@ -5,22 +5,22 @@
 /bcn-removed/* / 302
 
 # Wave 1 consolidation (approved): each removed page redirects to its survivor. Two lines each: a rule with a trailing slash does not match the URL without one.
-/verify-container-image-signature-cosign/ /verify-a-release/#verify-container-image-signature-cosign 301
-/verify-container-image-signature-cosign /verify-a-release/#verify-container-image-signature-cosign 301
-/long-term-support-build-cache/ /security/#long-term-support-build-cache 301
-/long-term-support-build-cache /security/#long-term-support-build-cache 301
+/verify-container-image-signature-cosign/ https://github.com/fosterstack/cache/blob/main/docs/verify-release.md 301
+/verify-container-image-signature-cosign https://github.com/fosterstack/cache/blob/main/docs/verify-release.md 301
+/long-term-support-build-cache/ https://github.com/fosterstack/cache/blob/main/SECURITY.md#supported-versions 301
+/long-term-support-build-cache https://github.com/fosterstack/cache/blob/main/SECURITY.md#supported-versions 301
 
 # Wave 2 consolidation (approved): each removed page redirects to its survivor. Two lines each: a rule with a trailing slash does not match the URL without one.
 
 # Wave 3 consolidation (approved): each removed page redirects to its survivor. Two lines each: a rule with a trailing slash does not match the URL without one.
 /build-cache-node-faq/ /build-cache-node-end-of-life/#build-cache-node-faq 301
 /build-cache-node-faq /build-cache-node-end-of-life/#build-cache-node-faq 301
-/build-cache-node-migration-checklist/ /migrate-build-cache-node/#build-cache-node-migration-checklist 301
-/build-cache-node-migration-checklist /migrate-build-cache-node/#build-cache-node-migration-checklist 301
-/verify-replacement-build-cache/ /migrate-build-cache-node/#verify-replacement-build-cache 301
-/verify-replacement-build-cache /migrate-build-cache-node/#verify-replacement-build-cache 301
-/gradle-build-cache-tutorial/ /first-15-minutes-build-cache/#gradle-build-cache-tutorial 301
-/gradle-build-cache-tutorial /first-15-minutes-build-cache/#gradle-build-cache-tutorial 301
+/build-cache-node-migration-checklist/ https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md 301
+/build-cache-node-migration-checklist https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md 301
+/verify-replacement-build-cache/ https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md 301
+/verify-replacement-build-cache https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md 301
+/gradle-build-cache-tutorial/ https://github.com/fosterstack/cache#quickstart-docker 301
+/gradle-build-cache-tutorial https://github.com/fosterstack/cache#quickstart-docker 301
 
 # Wave 4 consolidation (approved): each removed page redirects to its survivor. Two lines each: a rule with a trailing slash does not match the URL without one.
 
@@ -116,3 +116,15 @@
 # anything under /held/ goes to the home page. (Pages redirects take only 200 or 3xx, so a 404 answer is not possible here.)
 /held / 302
 /held/* / 302
+
+# Pages that copied our GitHub docs are removed: each old URL redirects to the doc it copied. Two lines each: a rule with a trailing slash does not match the URL without one.
+/first-15-minutes-build-cache/ https://github.com/fosterstack/cache#quickstart-docker 301
+/first-15-minutes-build-cache https://github.com/fosterstack/cache#quickstart-docker 301
+/verify-a-release/ https://github.com/fosterstack/cache/blob/main/docs/verify-release.md 301
+/verify-a-release https://github.com/fosterstack/cache/blob/main/docs/verify-release.md 301
+/migrate-build-cache-node/ https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md 301
+/migrate-build-cache-node https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md 301
+/everything-we-do-for-security/ https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md 301
+/everything-we-do-for-security https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md 301
+/security/ https://github.com/fosterstack/cache/blob/main/SECURITY.md 301
+/security https://github.com/fosterstack/cache/blob/main/SECURITY.md 301

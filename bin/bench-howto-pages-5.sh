@@ -138,7 +138,7 @@ check_code() { # LABEL WANT curl-args...
   if [ "$got" = "$want" ]; then echo "OBS $label: HTTP $got, as the page says"; else fail "$label: the page says HTTP $want; the server answered $got"; fi
 }
 
-# the release: downloaded and verified once (first-15 step 2, word for word), then unpacked for every server below
+# the release: downloaded and verified once (the release download and check, word for word), then unpacked for every server below
 REL="$W/rel"; mkdir -p "$REL"
 run release-download-verify "$REL" <<EOF
 VER=${VER}
