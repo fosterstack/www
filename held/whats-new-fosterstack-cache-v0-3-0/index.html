@@ -119,7 +119,6 @@
   <h2>What this release does not do</h2>
   <ul>
     <li>The jobs are separated at the level of a virtual machine, not on separate physical hardware.</li>
-    <li>The package signing key is not rotated automatically.</li>
     <li>The release pipeline's own signing tools are not FIPS-validated. (The <code>-fips</code> image uses Go's FIPS 140-3 module, which is a different claim.)</li>
     <li>There are no macOS or Windows binaries.</li>
     <li>A request with more than 500 header values is rejected with 431 (Request Header Fields Too Large), because of Go 1.27. Gradle and Maven send far fewer.</li>
