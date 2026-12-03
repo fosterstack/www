@@ -40,7 +40,7 @@
   }
   main { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
   header.site { max-width: 44rem; margin: 0 auto; padding: 1.25rem; display: flex; align-items: baseline; gap: .6rem; }
-  .logo { font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; }
+  .logo { font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; color: inherit; text-decoration: none; }
   .logo span { color: var(--accent); }
   .logo .mark { width: 1.2em; height: 1.2em; vertical-align: -.24em; margin-right: .4em; }
   .tag { color: var(--muted); font-size: .85rem; }
@@ -88,7 +88,7 @@
 </head>
 <body>
 <header class="site">
-  <div class="logo"><svg class="mark" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><rect x="12" y="14" width="72" height="18" rx="5" fill="var(--mark)"/><rect x="12" y="39" width="48" height="18" rx="5" fill="var(--mark)"/><rect x="12" y="64" width="26" height="18" rx="5" fill="var(--accent)"/></svg>foster<span>stack</span></div>
+  <a class="logo" href="/"><svg class="mark" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><rect x="12" y="14" width="72" height="18" rx="5" fill="var(--mark)"/><rect x="12" y="39" width="48" height="18" rx="5" fill="var(--mark)"/><rect x="12" y="64" width="26" height="18" rx="5" fill="var(--accent)"/></svg>foster<span>stack</span></a>
   <div class="tag">Infrastructure worth keeping — and kept patched.</div>
 </header>
 <main>
@@ -99,21 +99,18 @@
   <p>Gradle has deprecated the node: it "will no longer be distributed, supported or available starting with Develocity 2027.1." Its release notes say support ends at "the end of 2026"; no date for 2027.1 is published. Gradle points users to Develocity Edge.</p>
   <p class="muted-note">Sources: the vendor's <a href="https://docs.develocity.ai/2026.2/miscellaneous/compatibility/">compatibility page</a>, <a href="https://develocity.ai/releases/2025.2">2025.2 release notes</a>, <a href="https://docs.develocity.ai/bcn/21.2/">the node's manual</a>.</p>
 
-  <h2>What keeps working</h2>
-  <p>From 2027.1 the image can no longer be pulled, so a server that pulls it at start stops getting it; Gradle does not say a running node stops. What holds for any build cache is that if it is slow, empty or down, the worst case is a slower build, not a wrong one. What changes is that, once the vendor's support ends, any problem with the node becomes yours to solve.</p>
+  <h2 id="what-keeps-working">What keeps working</h2>
+  <p>Develocity publishes the node as a Docker image on Docker Hub, <code>gradle/build-cache-node</code>, and its notice says the node will no longer be distributed or available from 2027.1. Once the image is removed, anything that pulls it from Docker Hub fails to start. In Kubernetes, a new pod (after a restart, a scale-up or a replaced machine) sits in <code>ImagePullBackOff</code>, which means Kubernetes keeps failing to pull the image. With Docker, <code>docker run</code> and Compose cannot pull it. Develocity does not say that a node already running stops. What holds for any build cache is that if it is slow, empty or down, the worst case is a slower build, not a wrong one. What changes is that, once the vendor's support ends, any problem with the node becomes yours to solve.</p>
 
   <h2>Your three options</h2>
   <div class="cards">
-    <div class="card"><h3>1. Stay on the old node</h3><p>It costs nothing, but once the vendor's support ends, keeping it running and keeping it safe is on you.</p></div>
+    <div class="card"><h3>1. Stay on the old node</h3><p>This means hosting the node yourself, on your own registry. Before Develocity removes the image, copy it into your registry. Keep that copy available to every cluster and CI runner that pulls it, or they fail as described under <a href="#what-keeps-working">What keeps working</a>. Once Develocity's support ends, no new releases come, so you patch the image yourself.</p><p>You can also start from the Build Cache Node jar that Develocity publishes, in an image you build. Then you also keep your own copy of the jar and build and patch that image yourself. The libraries inside the jar can keep showing up as known security flaws (CVEs) in your dependency scans, with no fixed jar coming.</p></div>
     <div class="card"><h3>2. Move to what the vendor points to</h3><p>Check the vendor's own notice, linked above, for what it offers and what it costs.</p></div>
     <div class="card"><h3>3. Self-host a replacement</h3><p>Same protocol, your servers, no subscription. FosterStack Cache is one such replacement.</p></div>
   </div>
 
   <h2>What FosterStack Cache is today</h2>
-  <p>If you pick the third option, you want a replacement that is a small change from what you have. FosterStack Cache is a self-hosted remote build cache for Gradle. It speaks Gradle's own <code>HttpBuildCache</code> protocol, so moving is mostly a URL change. It works with Maven too, through the Apache Maven Build Cache Extension. It is MIT licensed and comes as one static binary or one container image on GitHub's registry. Releases are signed, and the evidence (SBOM, build provenance, vulnerability statements) is public. Everything you can download today is the free core.</p>
-
-  <h2>What you get beyond patches</h2>
-  <p>Staying patched is the minimum, so here is what else comes with every release. You can verify the signed release in minutes, and the build record, the parts list (SBOM) and our vulnerability statements are published with it. Two independent scanners, with different vulnerability databases, check each release candidate before it ships, and the current release's images are scanned again every day. The image is assembled twice on fresh machines and the results must match, it is minimal with one static program and no shell, and it sends no telemetry. A FIPS variant is available. Our security response targets are on <a href="https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md">the security page</a>, and <a href="https://github.com/fosterstack/cache/blob/main/docs/verify-release.md">Verify a release</a> has the commands.</p>
+  <p>If you pick the third option, you want a replacement that is a small change from what you have. FosterStack Cache is a self-hosted remote build cache for Gradle. It speaks Gradle's own <code>HttpBuildCache</code> protocol, so moving is mostly a URL change. It works with Maven too, through the Apache Maven Build Cache Extension. It is MIT licensed and comes as one static binary or one container image on GitHub's registry. Releases are signed, and the evidence (SBOM, build provenance, vulnerability statements) is public. Everything you can download today is the free core. FosterStack Cache was designed to withstand the highest security requirements without sacrificing feature quality, user or admin friendliness. See <a href="https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md">how we secure it</a>.</p>
 
   <h2 id="build-cache-node-faq">Build Cache Node replacement: questions and answers</h2>
 
@@ -130,22 +127,22 @@
   <p>Yes. The MIT core includes eviction, size limits and metrics.</p>
 
   <h3>Is it ready for production?</h3>
-  <p>Nobody is running it in a real build pipeline yet except us. A cache fails safe, since a missing cache means slower builds, so decide for yourself with that in mind. The <a href="https://github.com/fosterstack/cache">README</a> lists what has shipped and what has not.</p>
+  <p>FosterStack has been rigorously testing it since August 2026, with 100% code coverage, acceptance tests across Gradle and Maven versions where code does not ship unless it's matched up in our testing matrix, and AI agents told to act just like you would when trying it out before you adopt it. Beyond that, top-tier models from OpenAI, Anthropic and Google have been rigorously looking for bugs in our pull requests and releases so far. That said, nothing replaces real production human usage, and we are still on major version 0. The <a href="https://github.com/fosterstack/cache">README</a> lists what has shipped and what has not.</p>
 
   <h3>Who can write to the cache?</h3>
   <p>Anyone holding the read-write password. Turn on Basic Auth anywhere untrusted people could reach the port, and share that password only with CI and developers you trust to change your code. You can also set an optional read-only login for everyone else: it can read but any write is refused. Telling Gradle not to upload is a client choice, not a server rule. Per-person identity is not built.</p>
 
-  <h3>Does it have a web page like the old node?</h3>
+  <h3>Does it have a web page?</h3>
   <p>No settings page, on purpose. You configure it with flags and environment variables. A read-only status page shows version, size, entries and hit counts, and metrics are available for Prometheus. To empty the cache, remove its volume and start again.</p>
 
   <h3>How do I check a release is the real one?</h3>
-  <p>The commands are under "Verifying a release" in <a href="https://github.com/fosterstack/cache/blob/main/RELEASING.md">the release process</a>. No account is needed for the signature check.</p>
+  <p>The commands are in <a href="https://github.com/fosterstack/cache/blob/main/docs/verify-release.md">Verify a release</a>. No account is needed for the signature check.</p>
 
   <h3>Does the server send anything out?</h3>
   <p>No. The server sends no telemetry and needs no connection to FosterStack. It can run on a network with no route to the internet; see the <a href="https://github.com/fosterstack/cache/blob/main/docs/offline-install.md">disconnected network guide</a>.</p>
 
   <h3>Can it store its data in S3 or other object storage?</h3>
-  <p>No. It stores cache entries on a local file system volume, with a small index file beside them. It runs as a single instance, so object storage is not used or supported today. Size the volume from the cache size cap.</p>
+  <p>No. It stores cache entries on a local file system volume, with a small index file beside them. It runs as a <a href="https://github.com/fosterstack/cache/blob/main/docs/install.md">single instance</a>, so object storage is not used or supported today. <a href="https://github.com/fosterstack/cache/blob/main/docs/docker-deploy.md#sizing">Size the volume</a> from the cache size cap.</p>
 
   <h3>Can I run it on Kubernetes?</h3>
   <p>Yes, with plain manifests in the <a href="https://github.com/fosterstack/cache/blob/main/docs/kubernetes.md">Kubernetes guide</a>. There is no Helm chart.</p>
@@ -165,7 +162,7 @@
 </main>
 <footer>
   <div>
-    <p>FosterStack is not affiliated with, endorsed by, or sponsored by Gradle Inc.
+    <p><a href="/">FosterStack</a> is not affiliated with, endorsed by, or sponsored by Gradle Inc.
     "Gradle" and "Develocity" are trademarks of Gradle Inc., used here only to identify
     compatibility. FosterStack contains no Gradle Inc. code; it is a clean-room implementation
     of the documented remote build cache HTTP protocol. Apache Maven is a trademark of the
