@@ -139,7 +139,9 @@
     AWS_REGION: us-east-1
     RELEASE_KMS_KEY_REF: awskms:///alias/fosterstack-release-signing</code></pre>
   <p>Inside it, one signing call gets a fresh token, hands it to the AWS CLI through a file, and removes the file when the call ends:</p>
-<pre><code>printf 'Authorization: bearer %s\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" &gt; "$td/req-header"
+<pre><code>td=$(mktemp -d &quot;${RUNNER_TEMP:?}/witness-aws.XXXXXX&quot;)
+trap &#x27;rm -rf &quot;$td&quot;&#x27; EXIT HUP INT TERM
+printf 'Authorization: bearer %s\n' "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" &gt; "$td/req-header"
 curl -sSf -H "@$td/req-header" "${ACTIONS_ID_TOKEN_REQUEST_URL}&amp;audience=sts.amazonaws.com" \
   | jq -r .value &gt; "$td/token"
 AWS_WEB_IDENTITY_TOKEN_FILE="$td/token" aws kms sign ...   # step 5

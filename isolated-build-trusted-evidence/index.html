@@ -125,7 +125,7 @@ sudo &quot;${call[@]}&quot;</code></pre>
   ]
 }</code></pre>
   <p><strong>Protects against:</strong> a compromised dependency or build script that downloads a second stage or sends data out, and a build that quietly depends on whatever the runner’s environment held, tokens included.</p>
-  <p><strong>Check it worked:</strong> add a throwaway recipe step that tries the network and confirm the build fails.</p>
+  <p><strong>Check it worked:</strong> add a throwaway recipe step that reads the machine’s routing tables, and confirm the build passes: the step exits 0 only when there is no route off the machine.</p>
 <p class="where"><code>a test step; the same idea as build/probe/network.yaml.tmpl lines 18-19</code></p>
 <pre><code>pipeline:
   - runs: |
