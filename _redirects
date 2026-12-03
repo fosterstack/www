@@ -2,7 +2,6 @@
 # (the bcn-watch trigger). The draft page is NOT kept in this repo: everything
 # tracked here is public and is served, dot-prefixed folders included. Until
 # publication, any stray inbound link lands on the homepage instead of a 404.
-/bcn-removed/* / 302
 
 # Wave 1 consolidation (approved): each removed page redirects to its survivor. Two lines each: a rule with a trailing slash does not match the URL without one.
 /verify-container-image-signature-cosign/ https://github.com/fosterstack/cache/blob/main/docs/verify-release.md 301
@@ -115,7 +114,6 @@
 # held/ is kept in the repository but is not published, and the site has no build step, so this is what keeps it from being served:
 # anything under /held/ goes to the home page. (Pages redirects take only 200 or 3xx, so a 404 answer is not possible here.)
 /held / 302
-/held/* / 302
 
 # Pages that copied our GitHub docs are removed: each old URL redirects to the doc it copied. Two lines each: a rule with a trailing slash does not match the URL without one.
 /first-15-minutes-build-cache/ https://github.com/fosterstack/cache#quickstart-docker 301
@@ -128,3 +126,7 @@
 /everything-we-do-for-security https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md 301
 /security/ https://github.com/fosterstack/cache/blob/main/SECURITY.md 301
 /security https://github.com/fosterstack/cache/blob/main/SECURITY.md 301
+
+# Wildcard rules last: Pages applies static redirects before dynamic ones.
+/bcn-removed/* / 302
+/held/* / 302
