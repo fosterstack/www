@@ -93,7 +93,7 @@ statusz() { curl -s --max-time 30 -u "$USER_NAME:$PASS" "localhost:${PORT}/statu
 num() { printf '%s' "$1" | sed -n "s/.*$2=\([0-9][0-9]*\).*/\1/p"; }
 wait_up() { local i; for i in $(seq 1 400); do curl -sf --max-time 5 "localhost:${PORT}/healthz" >/dev/null 2>&1 && return 0; sleep 0.05; done; return 1; }
 
-# the release: downloaded and verified (first-15 step 2, word for word), then unpacked
+# the release: downloaded and verified (the release download and check, word for word), then unpacked
 REL="$W/rel"; mkdir -p "$REL"
 BENCH_GH_TOKEN="$gh_tok" run release-download-verify "$REL" <<EOF
 VER=${VER}

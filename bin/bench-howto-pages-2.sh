@@ -2,8 +2,6 @@
 # End-to-end runs on a GitHub-hosted runner, batch 2: do the commands and promised outputs of these pages really happen?
 #   F  /gradle-remote-build-cache-private-ca-https/   the six runs of the page's table (no trust settings; a trust store with only our CA in
 #                                                     gradle.properties and on the command line; the trap; a store with Java's list plus our CA)
-#   H  /migrate-build-cache-node/                     the Gradle settings in Kotlin and Groovy, 'build twice and look for FROM-CACHE', the
-#                                                     local-cache-clearing commands, the /metrics counters, the /cache/ URL rows, Maven
 #   K  /build-cache-docker-compose-production/        the 'Check it works' block as the page now writes it (it was rewritten after the first
 #                                                     hosted run), with and without a password
 # Run by the "bench-howto-pages-2" job of .github/workflows/hygiene.yml (manual dispatch only, choice "howto-pages-2"). Same method as
@@ -95,13 +93,11 @@ echo "java 21: $("$JDK21_HOME/bin/java" -version 2>&1 | head -1)   java 27: $("$
 echo "gradle: $(gradle --version 2>/dev/null | grep -E '^Gradle ' | head -1)   maven 3.10.0: $("$MVN310_HOME/bin/mvn" --version 2>/dev/null | head -1)   cosign: $(cosign version 2>/dev/null | grep -i GitVersion | head -1)   docker: $(docker --version)"
 if [ "$LOCAL" = 1 ]; then echo "tools: LOCAL tools in use, nothing checked (a developer's dry run: do not quote these times)"; else
   echo "tools: Gradle ${GR_VER}, Maven 3.10.0, JDK 27 (Temurin 27+35) and cosign ${COSIGN_VER} are downloaded and checked against pinned checksums before use; Java 21, Docker and Compose are the runner's own"; fi
-echo "NOT checksum-pinned: the Maven build-cache extension ${EXT_VER}, the Maven plugin jars (their eight versions are pinned in the pom, the files come from Maven Central), JUnit (5.11.0 for scenario F's project, 5.11.4 for Maven); the Gradle wrapper's distribution IS checked against the pinned sha256 by the wrapper itself"
 echo "release under test: FosterStack Cache ${VER}, downloaded with no login and verified (cosign + sha256) before it runs; the image for scenario K is verified by digest with cosign before it runs"
-echo "invented by this script (the pages show none): the Gradle and Maven projects and their small sources, test passwords, and for F the TLS front end: a small Python proxy (the page says it used a small proxy it wrote), the test CA and server certificate made with the page's own openssl commands, and the build.gradle.kts with a JUnit test"
-echo "values replaced: https://cache.example.com/ by http://127.0.0.1:PORT/ (H) or https://127.0.0.1:18443/ (F); /path/to/... by real paths; the page's Java for F is the pinned Temurin 27 (the page used Homebrew Java 27)"
+echo "invented by this script (the pages show none): the Gradle projects and their small sources, test passwords, and for F the TLS front end: a small Python proxy (the page says it used a small proxy it wrote), the test CA and server certificate made with the page's own openssl commands, and the build.gradle.kts with a JUnit test"
+echo "values replaced: https://cache.example.com/ by https://127.0.0.1:18443/ (F); /path/to/... by real paths; the page's Java for F is the pinned Temurin 27 (the page used Homebrew Java 27)"
 echo "Gradle's own local cache is switched off in the runs that count hits (as the pages' own runs did) unless a step says otherwise; developer builds run with CI unset"
-echo "NOT tested here: how a long-running Gradle daemon picks up the trust settings, a certificate that names another host, an expired certificate, Windows; the migrate page's old Build Cache Node rows and its rollback (there is no old node here)"
-echo "scenario H tests the CORRECTED procedure of the migrate page: its text said to run the build twice and look for FROM-CACHE, but a second build with nothing changed prints UP-TO-DATE, so the script runs ./gradlew clean between builds and records the UP-TO-DATE fact as an OBS line (the page is fixed after this run); Maven runs in a recreated project, not a clean checkout, and the comment lines inside the page's XML are left out"
+echo "NOT tested here: how a long-running Gradle daemon picks up the trust settings, a certificate that names another host, an expired certificate, Windows"
 echo "page commands run with 'bash -o pipefail'; a runner times commands, not people"
 
 export GRADLE_USER_HOME="$W/gradle-home"
@@ -131,19 +127,14 @@ statusz() { # port user pass [curl options...] -> entries/hits/misses
   curl -s --max-time 30 "$@" -u "$u:$p" "${SCHEME:-http}://localhost:$port/statusz" | python3 -c "import sys,json;d=json.load(sys.stdin);print('entries=%s hits=%s misses=%s' % (d['store_entries'],d['cache_hits'],d['cache_misses']))" 2>/dev/null || echo "statusz-unreadable"
 }
 entries_of() { case "$1" in *entries=*) printf '%s' "$1" | sed -E 's/.*entries=([0-9]+).*/\1/';; *) printf 'unreadable';; esac; }
-hits_of() { case "$1" in *hits=*) printf '%s' "$1" | sed -E 's/.*hits=([0-9]+).*/\1/';; *) printf 'unreadable';; esac; }
 wait_up() { local i; for i in $(seq 1 400); do curl -sf --max-time 5 "localhost:$1/healthz" >/dev/null 2>&1 && return 0; sleep 0.05; done; return 1; }
-check_entries() { # LABEL STATUSZ-TEXT WANT
-  local got; got="$(entries_of "$2")"
-  if [ "$got" = "$3" ]; then echo "OBS $1: server has $got entries, as the page says"; else fail "$1: the page says $3 entries on the server; the server says '$2'"; fi
-}
 http_code() { curl -s --max-time 120 -o /dev/null -w '%{http_code}' "$@"; }
 check_code() { # LABEL WANT curl-args...
   local label="$1" want="$2"; shift 2; local got; got="$(http_code "$@")"
   if [ "$got" = "$want" ]; then echo "OBS $label: HTTP $got, as the page says"; else fail "$label: the page says HTTP $want; the server answered $got"; fi
 }
 
-# the release: downloaded and verified once (first-15 step 2, word for word), then unpacked for every server below
+# the release: downloaded and verified once (the release download and check, word for word), then unpacked for every server below
 REL="$W/rel"; mkdir -p "$REL"
 run release-download-verify "$REL" <<EOF
 VER=${VER}
@@ -166,115 +157,6 @@ start_server() { # NAME PORT USER PASS [KEY=VALUE ...]   (127.0.0.1 only; each s
   SERVER_PID=$!; SERVER_PORT="$port"
   wait_up "$port" || { fail "server $name did not answer on ${port}"; sed 's/^/    | /' "$d/server.log" | tail -5; stop_server; return 1; }
 }
-
-# ---------- project writers ----------
-gradle_project() { # DIR URL PUSHEXPR USEREXPR PASSEXPR  (settings as the CI-writes page shows it, plus the line that turns Gradle's own cache off)
-  local d="$1"; rm -rf "${d:?}"; mkdir -p "$d/src/main/java/demo"
-  cat > "$d/settings.gradle.kts" <<EOF
-rootProject.name = "demo"
-
-// FosterStack Cache — remote Gradle build cache.
-// https://github.com/fosterstack/cache
-buildCache {
-    local { isEnabled = false } // so a hit can only come from the remote
-    remote<HttpBuildCache> {
-        url = uri("$2")
-        // CI pushes; everyone else only reads
-        isPush = $3
-        credentials {
-            username = $4
-            password = $5
-        }
-    }
-}
-EOF
-  printf 'org.gradle.caching=true\n' > "$d/gradle.properties"
-  printf 'plugins { java }\n' > "$d/build.gradle.kts"
-  gradle_code "$d" 1
-}
-gradle_code() { # DIR N  (N changes what is compiled)
-  printf 'package demo;\n\npublic class App {\n    public static void main(String[] args) {\n        System.out.println("hello %s");\n    }\n}\n' "$2" > "$1/src/main/java/demo/App.java"
-}
-mvn_project() { # DIR PIN(0|1) SAVEFILE(0|1) URL CODE
-  local d="$1" pin="$2" save="$3" url="$4" code="$5"
-  rm -rf "${d:?}"; mkdir -p "$d/.mvn" "$d/src/main/java/demo" "$d/src/test/java/demo"
-  cat > "$d/.mvn/extensions.xml" <<EOF
-<extensions>
-  <extension>
-    <groupId>org.apache.maven.extensions</groupId>
-    <artifactId>maven-build-cache-extension</artifactId>
-    <version>${EXT_VER}</version>
-  </extension>
-</extensions>
-EOF
-  local remote='<remote enabled="true" id="fosterstack-cache">'
-  [ "$save" = 1 ] && remote='<remote enabled="true" saveToRemote="true" id="fosterstack-cache">'
-  cat > "$d/.mvn/maven-build-cache-config.xml" <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<cache xmlns="http://maven.apache.org/BUILD-CACHE-CONFIG/1.2.0"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="http://maven.apache.org/BUILD-CACHE-CONFIG/1.2.0 https://maven.apache.org/xsd/build-cache-config-1.2.0.xsd">
-  <configuration>
-    <enabled>true</enabled>
-    ${remote}
-      <url>${url}</url>
-    </remote>
-  </configuration>
-</cache>
-EOF
-  local mgmt=""
-  if [ "$pin" = 1 ]; then mgmt='<pluginManagement><plugins>
-      <plugin><artifactId>maven-clean-plugin</artifactId><version>3.4.0</version></plugin>
-      <plugin><artifactId>maven-resources-plugin</artifactId><version>3.3.1</version></plugin>
-      <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version></plugin>
-      <plugin><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version></plugin>
-      <plugin><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version></plugin>
-      <plugin><artifactId>maven-install-plugin</artifactId><version>3.1.3</version></plugin>
-      <plugin><artifactId>maven-deploy-plugin</artifactId><version>3.1.3</version></plugin>
-      <plugin><artifactId>maven-site-plugin</artifactId><version>3.12.1</version></plugin>
-    </plugins></pluginManagement>'; fi
-  cat > "$d/pom.xml" <<EOF
-<project xmlns="http://maven.apache.org/POM/4.0.0">
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>demo</groupId>
-  <artifactId>mtest</artifactId>
-  <version>1.0</version>
-  <packaging>jar</packaging>
-  <properties>
-    <maven.compiler.release>17</maven.compiler.release>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-  </properties>
-  <dependencies>
-    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.4</version><scope>test</scope></dependency>
-  </dependencies>
-  <build>
-    ${mgmt}
-  </build>
-</project>
-EOF
-  printf 'package demo;\n\npublic class App {\n    public static String hello() { return "hello %s"; }\n}\n' "$code" > "$d/src/main/java/demo/App.java"
-  cat > "$d/src/test/java/demo/AppTest.java" <<'EOF'
-package demo;
-
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
-
-class AppTest {
-    @Test void startsWithHello() { assertTrue(App.hello().startsWith("hello")); }
-    @Test void isNotEmpty() { assertTrue(App.hello().length() > 0); }
-}
-EOF
-}
-write_settings() { # SIDE(rw|ro|none)  -> ~/.m2/settings.xml of the isolated home
-  case "$1" in
-    rw)   printf '<settings>\n  <servers>\n    <server>\n      <id>fosterstack-cache</id>\n      <username>%s</username>\n      <password>%s</password>\n    </server>\n  </servers>\n</settings>\n' "$RW_USER" "$RW_PASS" > "$mvnhome/.m2/settings.xml";;
-    ro)   printf '<settings>\n  <servers>\n    <server>\n      <id>fosterstack-cache</id>\n      <username>%s</username>\n      <password>%s</password>\n    </server>\n  </servers>\n</settings>\n' "$RO_USER" "$RO_PASS" > "$mvnhome/.m2/settings.xml";;
-    none) printf '<settings>\n</settings>\n' > "$mvnhome/.m2/settings.xml";;
-  esac
-}
-mvn_env() { ORIGHOME="$HOME"; export HOME="$mvnhome"; export MAVEN_OPTS="-Duser.home=${mvnhome}"; }
-mvn_env_off() { export HOME="$ORIGHOME"; unset MAVEN_OPTS; }
-
 
 # =====================================================================================
 # SCENARIO F: /gradle-remote-build-cache-private-ca-https/  (the page's six runs)
@@ -433,175 +315,6 @@ EOF
 }
 
 # =====================================================================================
-# SCENARIO H: /migrate-build-cache-node/
-# =====================================================================================
-scenario_h() {
-  echo; echo "== H  (migrate-build-cache-node)"
-  local D="$W/h" P=8086 S HB HA H0 H1
-  mkdir -p "$D"
-  local PW='h-test-secret-not-real'
-  start_server h "$P" gradle "$PW" || return
-  # --- Step 2, Kotlin: the page's settings (host replaced), plus the local-cache line so a hit has to come from the server
-  hproj() { # DIR URLSUFFIX LANG(kts|groovy) [asthepage]   (asthepage: the page's own settings, Gradle's local cache left on)
-    local d="$1" sfx="$2" lang="$3" lk="    local { isEnabled = false } // so a hit can only come from the remote" lg="    local { enabled = false } // so a hit can only come from the remote"
-    [ "${4:-}" = asthepage ] && { lk=""; lg=""; }
-    rm -rf "${d:?}"; mkdir -p "$d/src/main/java/demo"
-    if [ "$lang" = kts ]; then
-      cat > "$d/settings.gradle.kts" <<EOF
-rootProject.name = "demo"
-// FosterStack Cache — remote Gradle build cache.
-// https://github.com/fosterstack/cache
-buildCache {
-${lk}
-    remote<HttpBuildCache> {
-        url = uri("http://127.0.0.1:${P}/${sfx}")
-        isPush = true
-        credentials {
-            username = "gradle"
-            password = System.getenv("FSCACHE_PASSWORD")
-        }
-    }
-}
-EOF
-      printf 'plugins { java }\n' > "$d/build.gradle.kts"
-    else
-      cat > "$d/settings.gradle" <<EOF
-rootProject.name = 'demo'
-// FosterStack Cache — remote Gradle build cache.
-// https://github.com/fosterstack/cache
-buildCache {
-${lg}
-    remote(HttpBuildCache) {
-        url = 'http://127.0.0.1:${P}/${sfx}'
-        push = true
-        credentials {
-            username = 'gradle'
-            password = System.getenv('FSCACHE_PASSWORD')
-        }
-    }
-}
-EOF
-      printf "plugins { id 'java' }\n" > "$d/build.gradle"
-    fi
-    printf 'org.gradle.caching=true\n' > "$d/gradle.properties"
-    gradle_code "$d" 1
-  }
-  # step 4: the page's settings as written (Gradle's local cache left on). The page's first version said 'run the build twice' and 'look
-  # for FROM-CACHE'; a second run with nothing changed prints UP-TO-DATE, so the corrected page says to run clean in between.
-  metric() { curl -s --max-time 30 "http://127.0.0.1:${P}/metrics" | sed -n "s/^$1 \([0-9][0-9]*\)\$/\1/p"; }
-  hproj "$D/k1" "" kts asthepage
-  run h-wrapper "$D/k1" <<EOF
-export FSCACHE_PASSWORD='${PW}'
-gradle wrapper --gradle-version ${GR_VER} --distribution-type all --gradle-distribution-sha256-sum ${GR_SHA}
-EOF
-  expect h-wrapper "BUILD SUCCESSFUL"
-  local HH="$W/h-home"; mkdir -p "$HH"
-  run h-build1 "$D/k1" <<EOF
-export HOME="${HH}"; export GRADLE_USER_HOME="${HH}/.gradle"; export FSCACHE_PASSWORD='${PW}'
-./gradlew build --build-cache
-EOF
-  expect h-build1 "BUILD SUCCESSFUL" "> Task :compileJava"; absent h-build1 "FROM-CACHE"
-  run h-build2-noclean "$D/k1" <<EOF
-export HOME="${HH}"; export GRADLE_USER_HOME="${HH}/.gradle"; export FSCACHE_PASSWORD='${PW}'
-./gradlew build --build-cache
-EOF
-  expect h-build2-noclean "BUILD SUCCESSFUL" "> Task :compileJava UP-TO-DATE"; absent h-build2-noclean "FROM-CACHE"
-  echo "OBS H: a second build with nothing changed prints UP-TO-DATE, not FROM-CACHE (so the page must say to run clean between)"
-  H0="$(metric fscache_cache_hits_total)"
-  run h-build3 "$D/k1" <<EOF
-export HOME="${HH}"; export GRADLE_USER_HOME="${HH}/.gradle"; export FSCACHE_PASSWORD='${PW}'
-./gradlew clean
-./gradlew build --build-cache
-EOF
-  expect h-build3 "BUILD SUCCESSFUL" "> Task :compileJava FROM-CACHE"
-  H1="$(metric fscache_cache_hits_total)"
-  echo "OBS H: after clean, the second build printed FROM-CACHE; the server's hit counter went ${H0} -> ${H1} (Gradle's own local cache is on in the page's settings, so this hit can come from the machine itself)"
-  # the local-cache-clearing commands as the corrected page writes them (clean first), then the server's counters
-  H0="$(metric fscache_cache_hits_total)"
-  run h-clear "$D/k1" <<EOF
-export HOME="${HH}"; export GRADLE_USER_HOME="${HH}/.gradle"; export FSCACHE_PASSWORD='${PW}'
-./gradlew clean
-rm -rf ~/.gradle/caches/build-cache-1
-./gradlew --stop
-./gradlew build --build-cache -i
-EOF
-  expect h-clear "BUILD SUCCESSFUL" "> Task :compileJava FROM-CACHE" "Build cache key for task ':compileJava' is"
-  H1="$(metric fscache_cache_hits_total)"
-  echo "OBS H: fscache_cache_hits_total before the cache-clearing commands ${H0} / after ${H1}"
-  [ "$H1" -gt "$H0" ] 2>/dev/null && echo "OBS H: the hit counter moved (the page says the hit and miss counters should move: a hit is what to look for here)" || fail "H: the page says the counters should move after the cache-clearing commands, but the hit counter did not (${H0} -> ${H1})"
-  # the page's /metrics command, as written (no login) and with the login
-  S="$(curl -s --max-time 30 "http://127.0.0.1:${P}/metrics" | grep -E 'fscache_cache_(hits|misses)_total' | tr '\n' ' ')"
-  case "$S" in *fscache_cache_hits_total*fscache_cache_misses_total*) echo "OBS H: the page's curl .../metrics | grep (no login needed) printed both counters";; *) fail "H: the page's /metrics command did not print both fscache_cache_hits_total and fscache_cache_misses_total: ${S}";; esac
-  # the same, with the clean the first-15 page uses between builds, to see the server do the work
-  hproj "$D/k2" "" kts; cp -R "$D/k1/gradle" "$D/k1/gradlew" "$D/k2/" 2>/dev/null
-  run h-clean-build "$D/k2" <<EOF
-export HOME="${HH}"; export GRADLE_USER_HOME="${HH}/.gradle"; export FSCACHE_PASSWORD='${PW}'
-./gradlew build --build-cache
-./gradlew clean
-rm -rf ~/.gradle/caches/build-cache-1
-./gradlew build --build-cache
-EOF
-  expect h-clean-build "BUILD SUCCESSFUL" "> Task :compileJava FROM-CACHE"
-  # Groovy settings
-  hproj "$D/g1" "" groovy; cp -R "$D/k1/gradle" "$D/k1/gradlew" "$D/g1/" 2>/dev/null
-  HB="$(statusz "$P" gradle "$PW")"
-  run h-groovy "$D/g1" <<EOF
-export HOME="${HH}"; export GRADLE_USER_HOME="${HH}/.gradle"; export FSCACHE_PASSWORD='${PW}'
-./gradlew build --build-cache
-./gradlew clean
-./gradlew build --build-cache
-EOF
-  expect h-groovy "BUILD SUCCESSFUL" "> Task :compileJava FROM-CACHE"; HA="$(statusz "$P" gradle "$PW")"
-  echo "OBS H Groovy settings: server before ${HB} / after ${HA}"
-  # the checklist rows: only the URL changed vs a URL kept with /cache/ (separate entries)
-  hproj "$D/c1" "cache/" kts; cp -R "$D/k1/gradle" "$D/k1/gradlew" "$D/c1/" 2>/dev/null
-  HB="$(statusz "$P" gradle "$PW")"
-  run h-cachepath "$D/c1" <<EOF
-export HOME="${HH}"; export GRADLE_USER_HOME="${HH}/.gradle"; export FSCACHE_PASSWORD='${PW}'
-./gradlew build --build-cache
-./gradlew clean
-./gradlew build --build-cache
-EOF
-  expect h-cachepath "BUILD SUCCESSFUL" "> Task :compileJava"; HA="$(statusz "$P" gradle "$PW")"
-  grep -qF "> Task :compileJava FROM-CACHE" "$W/h-cachepath.out" || fail "H: with the URL kept with /cache/ the second build should come from the cache"
-  [ "$(entries_of "$HA")" -gt "$(entries_of "$HB")" ] 2>/dev/null && echo "OBS H: the URL with /cache/ made its own entries (${HB} -> ${HA}), as the page says" || fail "H: the page says entries under a different path are separate, but the entry count did not grow (${HB} -> ${HA})"
-  HOME="$HH" GRADLE_USER_HOME="$HH/.gradle" "$GRADLE_BIN" --stop >/dev/null 2>&1 || true
-  # --- credentials block with a server that has no password is ignored (the page says leave it in)
-  stop_server
-  start_server h2 "$P" "" "" || return
-  hproj "$D/n1" "" kts
-  run h-nopass "$D/n1" <<EOF
-export HOME="${HH}"; export GRADLE_USER_HOME="${HH}/.gradle"; export FSCACHE_PASSWORD='anything'
-gradle build --build-cache
-gradle clean
-gradle build --build-cache
-EOF
-  expect h-nopass "BUILD SUCCESSFUL" "> Task :compileJava FROM-CACHE"
-  echo "OBS H: with a credentials block and a server that has no password, the build still used the cache (the page says the block is ignored then)"
-  HOME="$HH" GRADLE_USER_HOME="$HH/.gradle" "$GRADLE_BIN" --stop >/dev/null 2>&1 || true
-  stop_server
-  # --- Maven (Maven 3.10.0): extension and config from the page, mvn install twice from a clean checkout
-  mvn_env
-  start_server h3 "$P" maven "$PW" || { mvn_env_off; return; }
-  mvn_project "$D/m1" 1 1 "http://127.0.0.1:${P}/" 1
-  printf '<settings>\n  <servers>\n    <server>\n      <id>fosterstack-cache</id>\n      <username>maven</username>\n      <password>%s</password>\n    </server>\n  </servers>\n</settings>\n' "$PW" > "$mvnhome/.m2/settings.xml"
-  run h-mvn1 "$D/m1" <<EOF
-export PATH="${MVN310_HOME}/bin:\$PATH"
-rm -rf "\$HOME"/.m2/build-cache
-mvn install
-EOF
-  expect h-mvn1 "BUILD SUCCESS" "Saved to remote cache"
-  mvn_project "$D/m2" 1 1 "http://127.0.0.1:${P}/" 1
-  run h-mvn2 "$D/m2" <<EOF
-export PATH="${MVN310_HOME}/bin:\$PATH"
-rm -rf "\$HOME"/.m2/build-cache
-mvn install
-EOF
-  expect h-mvn2 "BUILD SUCCESS" "Found cached build, restoring demo:mtest from cache by checksum"; absent h-mvn2 "Compiling"
-  stop_server; mvn_env_off
-}
-
-# =====================================================================================
 # SCENARIO K: the 'Check it works' block of /build-cache-docker-compose-production/ as the page now writes it
 # =====================================================================================
 scenario_k() {
@@ -676,7 +389,6 @@ for port in 8080 8084 8086 18443; do
 done
 trap 'stop_proxy; stop_server; cleanup_docker; [ -z "${BENCH_WORK:-}" ] && [ -n "${W:-}" ] && rm -rf "${W:?}"' EXIT
 scenario_f
-scenario_h
 scenario_k
 echo
 echo "FAILURES $FAILS"

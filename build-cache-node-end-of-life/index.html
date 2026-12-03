@@ -99,12 +99,12 @@
   <p>Gradle has deprecated the node: it "will no longer be distributed, supported or available starting with Develocity 2027.1." Its release notes say support ends at "the end of 2026"; no date for 2027.1 is published. Gradle points users to Develocity Edge.</p>
   <p class="muted-note">Sources: the vendor's <a href="https://docs.develocity.ai/2026.2/miscellaneous/compatibility/">compatibility page</a>, <a href="https://develocity.ai/releases/2025.2">2025.2 release notes</a>, <a href="https://docs.develocity.ai/bcn/21.2/">the node's manual</a>.</p>
 
-  <h2>What keeps working</h2>
-  <p>From 2027.1 the image can no longer be pulled, so a server that pulls it at start stops getting it; Gradle does not say a running node stops. What holds for any build cache is that if it is slow, empty or down, the worst case is a slower build, not a wrong one. What changes is that, once the vendor's support ends, any problem with the node becomes yours to solve.</p>
+  <h2 id="what-keeps-working">What keeps working</h2>
+  <p>Develocity publishes the node as a Docker image on Docker Hub, <code>gradle/build-cache-node</code>, and its notice says the node will no longer be distributed or available from 2027.1. Once the image is removed, anything that pulls it from Docker Hub fails to start. In Kubernetes, a new pod (after a restart, a scale-up or a replaced machine) sits in <code>ImagePullBackOff</code>, which means Kubernetes keeps failing to pull the image. With Docker, <code>docker run</code> and Compose cannot pull it. Develocity does not say that a node already running stops. What holds for any build cache is that if it is slow, empty or down, the worst case is a slower build, not a wrong one. What changes is that, once the vendor's support ends, any problem with the node becomes yours to solve.</p>
 
   <h2>Your three options</h2>
   <div class="cards">
-    <div class="card"><h3>1. Stay on the old node</h3><p>It costs nothing, but once the vendor's support ends, keeping it running and keeping it safe is on you.</p></div>
+    <div class="card"><h3>1. Stay on the old node</h3><p>This means hosting the node yourself, on your own registry. Before Develocity removes the image, copy it into your registry. Keep that copy available to every cluster and CI runner that pulls it, or they fail as described under <a href="#what-keeps-working">What keeps working</a>. Once Develocity's support ends, no new releases come, so you patch the image yourself.</p><p>You can also start from the Build Cache Node jar that Develocity publishes, in an image you build. Then you also keep your own copy of the jar and build and patch that image yourself. The libraries inside the jar can keep showing up as known security flaws (CVEs) in your dependency scans, with no fixed jar coming.</p></div>
     <div class="card"><h3>2. Move to what the vendor points to</h3><p>Check the vendor's own notice, linked above, for what it offers and what it costs.</p></div>
     <div class="card"><h3>3. Self-host a replacement</h3><p>Same protocol, your servers, no subscription. FosterStack Cache is one such replacement.</p></div>
   </div>
@@ -113,7 +113,7 @@
   <p>If you pick the third option, you want a replacement that is a small change from what you have. FosterStack Cache is a self-hosted remote build cache for Gradle. It speaks Gradle's own <code>HttpBuildCache</code> protocol, so moving is mostly a URL change. It works with Maven too, through the Apache Maven Build Cache Extension. It is MIT licensed and comes as one static binary or one container image on GitHub's registry. Releases are signed, and the evidence (SBOM, build provenance, vulnerability statements) is public. Everything you can download today is the free core.</p>
 
   <h2>What you get beyond patches</h2>
-  <p>Staying patched is the minimum, so here is what else comes with every release. You can verify the signed release in minutes, and the build record, the parts list (SBOM) and our vulnerability statements are published with it. Two independent scanners, with different vulnerability databases, check each release candidate before it ships, and the current release's images are scanned again every day. The image is assembled twice on fresh machines and the results must match, it is minimal with one static program and no shell, and it sends no telemetry. A FIPS variant is available. Our security response targets are on <a href="/security/">the security page</a>, and <a href="/verify-a-release/">Verify a release</a> has the commands.</p>
+  <p>Staying patched is the minimum, so here is what else comes with every release. You can verify the signed release in minutes, and the build record, the parts list (SBOM) and our vulnerability statements are published with it. Two independent scanners, with different vulnerability databases, check each release candidate before it ships, and the current release's images are scanned again every day. The image is assembled twice on fresh machines and the results must match, it is minimal with one static program and no shell, and it sends no telemetry. A FIPS variant is available. Our security response targets are on <a href="https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md">the security page</a>, and <a href="https://github.com/fosterstack/cache/blob/main/docs/verify-release.md">Verify a release</a> has the commands.</p>
 
   <h2 id="build-cache-node-faq">Build Cache Node replacement: questions and answers</h2>
 
@@ -121,7 +121,7 @@
   <p>No. A build cache only holds results your build can always rebuild. Start the new server empty and your first builds fill it. If the cache is down or empty, builds are slower, not wrong.</p>
 
   <h3>Does it work with Gradle?</h3>
-  <p>Yes. Gradle talks to it with its normal remote build cache setting, so moving from the old node is mostly a URL change. Our acceptance tests build a real multi-module Gradle project against it and check that a second build gets real cache hits. Acceptance tests run before every release. See the <a href="/migrate-build-cache-node/">setup page</a>.</p>
+  <p>Yes. Gradle talks to it with its normal remote build cache setting, so moving from the old node is mostly a URL change. Our acceptance tests build a real multi-module Gradle project against it and check that a second build gets real cache hits. Acceptance tests run before every release. See the <a href="https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md">setup page</a>.</p>
 
   <h3>Does it work with Maven?</h3>
   <p>Yes, through the Apache Maven Build Cache Extension. The Maven client is Apache's Build Cache Extension, not ours.</p>
