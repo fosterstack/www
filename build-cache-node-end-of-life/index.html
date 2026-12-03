@@ -132,7 +132,7 @@
   <h3>Who can write to the cache?</h3>
   <p>Anyone holding the read-write password. Turn on Basic Auth anywhere untrusted people could reach the port, and share that password only with CI and developers you trust to change your code. You can also set an optional read-only login for everyone else: it can read but any write is refused. Telling Gradle not to upload is a client choice, not a server rule. Per-person identity is not built.</p>
 
-  <h3>Does it have a web page like the old node?</h3>
+  <h3>Does it have a web page?</h3>
   <p>No settings page, on purpose. You configure it with flags and environment variables. A read-only status page shows version, size, entries and hit counts, and metrics are available for Prometheus. To empty the cache, remove its volume and start again.</p>
 
   <h3>How do I check a release is the real one?</h3>
@@ -142,7 +142,7 @@
   <p>No. The server sends no telemetry and needs no connection to FosterStack. It can run on a network with no route to the internet; see the <a href="https://github.com/fosterstack/cache/blob/main/docs/offline-install.md">disconnected network guide</a>.</p>
 
   <h3>Can it store its data in S3 or other object storage?</h3>
-  <p>No. It stores cache entries on a local file system volume, with a small index file beside them. It runs as a single instance, so object storage is not used or supported today. Size the volume from the cache size cap.</p>
+  <p>No. It stores cache entries on a local file system volume, with a small index file beside them. It runs as a single instance, so object storage is not used or supported today. Size the volume from the cache size cap (see the <a href="https://github.com/fosterstack/cache/blob/main/docs/install.md">install guide</a>).</p>
 
   <h3>Can I run it on Kubernetes?</h3>
   <p>Yes, with plain manifests in the <a href="https://github.com/fosterstack/cache/blob/main/docs/kubernetes.md">Kubernetes guide</a>. There is no Helm chart.</p>
