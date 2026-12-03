@@ -46,8 +46,6 @@ ALLOW_PATTERNS=(
   '^bin/bench-server-down\.sh$'
   '^bin/bench-android\.sh$'
   '^bin/demo-github-actions\.sh$'
-  '^bin/bench-verify-release\.sh$'
-  '^bin/bench-verify-release-inner\.sh$'
   '^bin/bench-setup-pages\.sh$'
   '^bin/bench-howto-pages\.sh$'
   '^bin/bench-maclinux\.sh$'

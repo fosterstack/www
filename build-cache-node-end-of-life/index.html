@@ -113,7 +113,7 @@
   <p>If you pick the third option, you want a replacement that is a small change from what you have. FosterStack Cache is a self-hosted remote build cache for Gradle. It speaks Gradle's own <code>HttpBuildCache</code> protocol, so moving is mostly a URL change. It works with Maven too, through the Apache Maven Build Cache Extension. It is MIT licensed and comes as one static binary or one container image on GitHub's registry. Releases are signed, and the evidence (SBOM, build provenance, vulnerability statements) is public. Everything you can download today is the free core.</p>
 
   <h2>What you get beyond patches</h2>
-  <p>Staying patched is the minimum, so here is what else comes with every release. You can verify the signed release in minutes, and the build record, the parts list (SBOM) and our vulnerability statements are published with it. Two independent scanners, with different vulnerability databases, check each release candidate before it ships, and the current release's images are scanned again every day. The image is assembled twice on fresh machines and the results must match, it is minimal with one static program and no shell, and it sends no telemetry. A FIPS variant is available. Our security response targets are on <a href="/security/">the security page</a>, and <a href="/verify-a-release/">Verify a release</a> has the commands.</p>
+  <p>Staying patched is the minimum, so here is what else comes with every release. You can verify the signed release in minutes, and the build record, the parts list (SBOM) and our vulnerability statements are published with it. Two independent scanners, with different vulnerability databases, check each release candidate before it ships, and the current release's images are scanned again every day. The image is assembled twice on fresh machines and the results must match, it is minimal with one static program and no shell, and it sends no telemetry. A FIPS variant is available. Our security response targets are on <a href="https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md">the security page</a>, and <a href="https://github.com/fosterstack/cache/blob/main/docs/verify-release.md">Verify a release</a> has the commands.</p>
 
   <h2 id="build-cache-node-faq">Build Cache Node replacement: questions and answers</h2>
 
@@ -121,7 +121,7 @@
   <p>No. A build cache only holds results your build can always rebuild. Start the new server empty and your first builds fill it. If the cache is down or empty, builds are slower, not wrong.</p>
 
   <h3>Does it work with Gradle?</h3>
-  <p>Yes. Gradle talks to it with its normal remote build cache setting, so moving from the old node is mostly a URL change. Our acceptance tests build a real multi-module Gradle project against it and check that a second build gets real cache hits. Acceptance tests run before every release. See the <a href="/migrate-build-cache-node/">setup page</a>.</p>
+  <p>Yes. Gradle talks to it with its normal remote build cache setting, so moving from the old node is mostly a URL change. Our acceptance tests build a real multi-module Gradle project against it and check that a second build gets real cache hits. Acceptance tests run before every release. See the <a href="https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md">setup page</a>.</p>
 
   <h3>Does it work with Maven?</h3>
   <p>Yes, through the Apache Maven Build Cache Extension. The Maven client is Apache's Build Cache Extension, not ours.</p>
