@@ -40,7 +40,7 @@
   }
   main { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
   header.site { max-width: 44rem; margin: 0 auto; padding: 1.25rem; display: flex; align-items: baseline; gap: .6rem; }
-  .logo { font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; }
+  .logo { font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; color: inherit; text-decoration: none; }
   .logo span { color: var(--accent); }
   .logo .mark { width: 1.2em; height: 1.2em; vertical-align: -.24em; margin-right: .4em; }
   .tag { color: var(--muted); font-size: .85rem; }
@@ -88,7 +88,7 @@
 </head>
 <body>
 <header class="site">
-  <div class="logo"><svg class="mark" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><rect x="12" y="14" width="72" height="18" rx="5" fill="var(--mark)"/><rect x="12" y="39" width="48" height="18" rx="5" fill="var(--mark)"/><rect x="12" y="64" width="26" height="18" rx="5" fill="var(--accent)"/></svg>foster<span>stack</span></div>
+  <a class="logo" href="/"><svg class="mark" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><rect x="12" y="14" width="72" height="18" rx="5" fill="var(--mark)"/><rect x="12" y="39" width="48" height="18" rx="5" fill="var(--mark)"/><rect x="12" y="64" width="26" height="18" rx="5" fill="var(--accent)"/></svg>foster<span>stack</span></a>
   <div class="tag">Infrastructure worth keeping — and kept patched.</div>
 </header>
 <main>
@@ -111,9 +111,6 @@
 
   <h2>What FosterStack Cache is today</h2>
   <p>If you pick the third option, you want a replacement that is a small change from what you have. FosterStack Cache is a self-hosted remote build cache for Gradle. It speaks Gradle's own <code>HttpBuildCache</code> protocol, so moving is mostly a URL change. It works with Maven too, through the Apache Maven Build Cache Extension. It is MIT licensed and comes as one static binary or one container image on GitHub's registry. Releases are signed, and the evidence (SBOM, build provenance, vulnerability statements) is public. Everything you can download today is the free core.</p>
-
-  <h2>What you get beyond patches</h2>
-  <p>Staying patched is the minimum, so here is what else comes with every release. You can verify the signed release in minutes, and the build record, the parts list (SBOM) and our vulnerability statements are published with it. Two independent scanners, with different vulnerability databases, check each release candidate before it ships, and the current release's images are scanned again every day. The image is assembled twice on fresh machines and the results must match, it is minimal with one static program and no shell, and it sends no telemetry. A FIPS variant is available. Our security response targets are on <a href="/security/">the security page</a>, and <a href="https://github.com/fosterstack/cache/blob/main/docs/verify-release.md">Verify a release</a> has the commands.</p>
 
   <h2 id="build-cache-node-faq">Build Cache Node replacement: questions and answers</h2>
 
@@ -165,7 +162,7 @@
 </main>
 <footer>
   <div>
-    <p>FosterStack is not affiliated with, endorsed by, or sponsored by Gradle Inc.
+    <p><a href="/">FosterStack</a> is not affiliated with, endorsed by, or sponsored by Gradle Inc.
     "Gradle" and "Develocity" are trademarks of Gradle Inc., used here only to identify
     compatibility. FosterStack contains no Gradle Inc. code; it is a clean-room implementation
     of the documented remote build cache HTTP protocol. Apache Maven is a trademark of the
