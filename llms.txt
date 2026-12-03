@@ -21,7 +21,7 @@ So the exact bytes you deploy are verifiable against the CI run that produced th
 ## Guides on this site
 
 - [Build Cache Node deprecation: what happens and your options](https://fosterstack.com/build-cache-node-end-of-life/): Gradle has deprecated the free Develocity Build Cache Node, and says its support ends with the Develocity 2027.1 release. What that means, what keeps working, your three options.
-- [Security policy](https://fosterstack.com/security/): How to report a security problem in FosterStack Cache or this website, what we aim for on fixes, which version is supported, and the signed files we publish.
+- [Security policy](https://github.com/fosterstack/cache/blob/main/SECURITY.md): How to report a security problem in FosterStack Cache or this website, what we aim for on fixes, which version is supported, and the signed files we publish.
 - [FosterStack Cache FAQ: Gradle, Maven, licence, security](https://fosterstack.com/faq/): Short answers about FosterStack Cache: what it is, which Gradle and Maven setups it works with, its licence, how to verify a release, and what happens if it is down.
 
 ## Product
