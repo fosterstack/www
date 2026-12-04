@@ -112,7 +112,7 @@
   <h2>Can someone poison our shared cache?</h2>
   <p>Only someone who can write to it, so the write login is the control. Give the read-write login only to the jobs you trust, such as CI on your main branch, and give everyone else the read-only login.</p>
   <h2>How do I know a release is the real one?</h2>
-  <p>You should be able to check, not trust. Every image is signed with our release key, and every binary archive is covered by a signed checksums file. The images are named in signed SLSA provenance, a signed record of how they were built. No account is needed, and <a href="https://github.com/fosterstack/cache/blob/main/docs/verify-release.md">Verify a release</a> has the commands.</p>
+  <p>You should be able to check, not trust. No account is needed, and <a href="https://github.com/fosterstack/cache/blob/main/docs/verify-release.md">Verify a release</a> has the commands.</p>
   <h2>Does it send anything out?</h2>
   <p>No. The server sends no telemetry and needs no connection to FosterStack, so it can run on a network with no route to the internet.</p>
   <h2>How are security fixes handled?</h2>
