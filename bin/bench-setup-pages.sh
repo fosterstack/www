@@ -18,7 +18,7 @@
 set -uo pipefail
 
 REPS="${BENCH_REPS:-2}"
-VER="${BENCH_VER:-0.2.2}"   # the release the pages name; a scheduled proof run passes the newest release tag (checked by the workflow, and again here)
+VER="${BENCH_VER:-0.3.2}"   # the release the pages name; a scheduled proof run passes the newest release tag (checked by the workflow, and again here)
 [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad release version: $VER" >&2; exit 2; }
 LOCAL="${BENCH_LOCAL:-0}"                    # 1 = use the tools already on this machine (a developer's dry run: nothing is downloaded or checked)
 if [ "$LOCAL" = 1 ]; then PLATFORM="${BENCH_PLATFORM:-darwin_arm64}"; else PLATFORM=linux_amd64; fi
@@ -132,9 +132,13 @@ VER=${VER}
 PLATFORM=${PLATFORM}
 gh release download v\${VER} --repo fosterstack/cache \\
   -p checksums.txt -p checksums.txt.bundle -p "fscache_\${VER}_\${PLATFORM}.tar.gz"
-cosign verify-blob --bundle checksums.txt.bundle \\
-  --certificate-identity-regexp='^https://github.com/fosterstack/cache/' \\
-  --certificate-oidc-issuer='https://token.actions.githubusercontent.com' checksums.txt
+set -e
+curl -fsSLO "https://raw.githubusercontent.com/fosterstack/cache/v\${VER}/.github/policy/release-key-root.pub"
+curl -fsSLO "https://github.com/fosterstack/cache/releases/download/v\${VER}/release-key-manifest.json"
+curl -fsSLO "https://github.com/fosterstack/cache/releases/download/v\${VER}/release-key-manifest.sig"
+cosign verify-blob --key release-key-root.pub --signature release-key-manifest.sig --insecure-ignore-tlog release-key-manifest.json
+jq -r .public_key release-key-manifest.json > release.rsa.pub
+cosign verify-blob --key release.rsa.pub --bundle checksums.txt.bundle checksums.txt
 sha256sum -c <(grep "fscache_\${VER}_\${PLATFORM}.tar.gz" checksums.txt | grep -v sbom)
 EOF2
   expect b-download-verify "Verified OK" "fscache_${VER}_${PLATFORM}.tar.gz: OK"

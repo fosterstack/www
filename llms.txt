@@ -41,7 +41,7 @@ So the exact bytes you deploy are verifiable against the CI run that produced th
 
 ## Verification and compliance
 
-- [Verify our images](https://github.com/fosterstack/cache/blob/main/docs/verify-images.md): cosign signature and SLSA provenance, with copy-pasteable commands.
+- [Verify a release](https://github.com/fosterstack/cache/blob/main/docs/verify-release.md): check our images, their provenance and SBOMs with our release key, with copy-pasteable commands.
 - [Scanning in your compliance pipeline](https://github.com/fosterstack/cache/blob/main/docs/scanning.md): what a scanner sees in a distroless image, and why.
 - [Installing on disconnected networks](https://github.com/fosterstack/cache/blob/main/docs/offline-install.md): air-gapped transfer and verification.
 - A FIPS build variant (`-fips`) uses Go's CMVP FIPS 140-3 validated cryptographic module. Linux only.

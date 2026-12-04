@@ -16,7 +16,7 @@
 #     distribution is checked against a pinned sha256, and each case starts with an empty GRADLE_USER_HOME / local Maven build cache
 set -uo pipefail
 
-VER="${BENCH_VER:-0.2.2}"   # the release the pages name; a scheduled proof run passes the newest release tag (checked by the workflow, and again here)
+VER="${BENCH_VER:-0.3.2}"   # the release the pages name; a scheduled proof run passes the newest release tag (checked by the workflow, and again here)
 [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad release version: $VER" >&2; exit 2; }
 PORT=18495
 GR_VER=9.8.0
@@ -51,10 +51,13 @@ setup)
   curl -fsSL -o gr.zip "$GR_URL"; sha_check gr.zip "$GR_SHA"; unzip -q gr.zip
   mkdir -p rel && cd rel
   # the public download URLs, with no login: the API behind "gh release download" is rate limited per runner address
-  for f in checksums.txt checksums.txt.bundle "fscache_${VER}_${PLAT}.tar.gz"; do
+  for f in checksums.txt checksums.txt.bundle release-key-manifest.json release-key-manifest.sig "fscache_${VER}_${PLAT}.tar.gz"; do
     curl -fsSL -O "https://github.com/fosterstack/cache/releases/download/v${VER}/${f}" || { echo "release download failed" >&2; exit 1; }
   done
-  "$T/cosign" verify-blob --bundle checksums.txt.bundle --certificate-identity-regexp='^https://github.com/fosterstack/cache/' --certificate-oidc-issuer='https://token.actions.githubusercontent.com' checksums.txt 2>&1 | grep -q "Verified OK" || { echo "the release did not verify" >&2; exit 1; }
+  curl -fsSLO "https://raw.githubusercontent.com/fosterstack/cache/v${VER}/.github/policy/release-key-root.pub" || { echo "release download failed" >&2; exit 1; }
+  "$T/cosign" verify-blob --key release-key-root.pub --signature release-key-manifest.sig --insecure-ignore-tlog release-key-manifest.json 2>&1 | grep -q "Verified OK" || { echo "the release key did not verify" >&2; exit 1; }
+  jq -r .public_key release-key-manifest.json > release.rsa.pub
+  "$T/cosign" verify-blob --key release.rsa.pub --bundle checksums.txt.bundle checksums.txt 2>&1 | grep -q "Verified OK" || { echo "the release did not verify" >&2; exit 1; }
   sha256c -c <(grep "fscache_${VER}_${PLAT}.tar.gz" checksums.txt | grep -v sbom) || { echo "the release checksum failed" >&2; exit 1; }
   tar xzf "fscache_${VER}_${PLAT}.tar.gz"
   mkdir -p "$T/data"

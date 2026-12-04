@@ -16,7 +16,7 @@
 set -euo pipefail
 
 N="${BENCH_N:-7}"
-FS_VER="${BENCH_VER:-0.2.1}"   # the release the page names; a proof run can pass another one
+FS_VER="${BENCH_VER:-0.3.2}"   # the release the page names; a proof run can pass another one
 [[ "$FS_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad release version: $FS_VER" >&2; exit 2; }
 GR_VER=9.8.0
 GR_URL="https://services.gradle.org/distributions/gradle-${GR_VER}-all.zip"
@@ -43,10 +43,13 @@ COSIGN_SHA=4629c757b7618056f8ddd7e2625ae9fdd94c0372a65049520bc7d9df9efc7f71   # 
 fetch_release_tarball() { # the release's own checksums.txt, verified with cosign, gives the tarball's sha256: no per-version checksum is kept in this file
   mkdir -p rel
   ( cd rel
-    gh release download "v${FS_VER}" --repo fosterstack/cache -p checksums.txt -p checksums.txt.bundle -p "fscache_${FS_VER}_linux_amd64.tar.gz" || exit 1
+    gh release download "v${FS_VER}" --repo fosterstack/cache -p checksums.txt -p checksums.txt.bundle -p release-key-manifest.json -p release-key-manifest.sig -p "fscache_${FS_VER}_linux_amd64.tar.gz" || exit 1
     curl -fsSL -o cosign "https://github.com/sigstore/cosign/releases/download/v${COSIGN_VER}/cosign-linux-amd64" || exit 1
     sha_check cosign "$COSIGN_SHA"; chmod +x cosign
-    ./cosign verify-blob --bundle checksums.txt.bundle --certificate-identity-regexp='^https://github.com/fosterstack/cache/' --certificate-oidc-issuer='https://token.actions.githubusercontent.com' checksums.txt || exit 1
+    curl -fsSLO "https://raw.githubusercontent.com/fosterstack/cache/v${FS_VER}/.github/policy/release-key-root.pub" || exit 1
+    ./cosign verify-blob --key release-key-root.pub --signature release-key-manifest.sig --insecure-ignore-tlog release-key-manifest.json || exit 1
+    jq -r .public_key release-key-manifest.json > release.rsa.pub || exit 1
+    ./cosign verify-blob --key release.rsa.pub --bundle checksums.txt.bundle checksums.txt || exit 1
     want="$(grep -E "^[0-9a-f]{64}  fscache_${FS_VER}_linux_amd64\.tar\.gz\$" checksums.txt | cut -d' ' -f1)"
     [ -n "$want" ] && [ "$(printf '%s\n' "$want" | wc -l | tr -d ' ')" = 1 ] || { echo "no single checksum line for the tarball in checksums.txt" >&2; exit 1; }
     sha_check "fscache_${FS_VER}_linux_amd64.tar.gz" "$want" ) || exit 1
