@@ -18,8 +18,6 @@ before every release.
 - [Build Cache Node deprecation: what happens and your options](https://fosterstack.com/build-cache-node-end-of-life/): Gradle has deprecated the free Develocity Build Cache Node, and says its support ends with the Develocity 2027.1 release. What that means, what keeps working, your four options.
 - [Security policy](https://github.com/fosterstack/cache/blob/main/SECURITY.md): How to report a security problem in FosterStack Cache or this website, what we aim for on fixes, which version is supported, and the signed files we publish.
 - [FosterStack Cache FAQ: Gradle, Maven, licence, security](https://fosterstack.com/faq/): Short answers about FosterStack Cache: what it is, which Gradle and Maven setups it works with, its licence, how to verify a release, and what happens if it is down.
-- [How to isolate a build and still trust its evidence](https://fosterstack.com/isolated-build-trusted-evidence/): How we keep the build isolated from the signer and still get trusted build evidence: a sandboxed build, Witness watching from outside, a separate job that signs.
-- [How to sign Witness attestations with an AWS KMS key instead of Fulcio’s 10-minute certificate](https://fosterstack.com/sign-witness-attestations-aws-kms/): Steps to sign Witness records with a KMS key so a long build is not cut off by a 10-minute certificate, and an air-gapped customer can verify with the public key alone.
 
 ## Product
 

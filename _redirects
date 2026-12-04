@@ -111,6 +111,12 @@
 /why-did-this-task-miss-the-build-cache/ / 301
 /why-did-this-task-miss-the-build-cache / 301
 
+# Published pages tied to one release are removed: each redirects to the home page. Two lines each: a rule with a trailing slash does not match the URL without one.
+/isolated-build-trusted-evidence/ / 301
+/isolated-build-trusted-evidence / 301
+/sign-witness-attestations-aws-kms/ / 301
+/sign-witness-attestations-aws-kms / 301
+
 # held/ is kept in the repository but is not published, and the site has no build step, so this is what keeps it from being served:
 # anything under /held/ goes to the home page. (Pages redirects take only 200 or 3xx, so a 404 answer is not possible here.)
 /held / 302
