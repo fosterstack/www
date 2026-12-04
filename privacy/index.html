@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy</title>
+<meta name="description" content="FosterStack LLC Privacy Policy: what information we keep, why we keep it, and who helps us handle it.">
+<meta property="og:title" content="Privacy Policy">
+<meta property="og:description" content="FosterStack LLC Privacy Policy: what information we keep, why we keep it, and who helps us handle it.">
+<meta property="og:url" content="https://fosterstack.com/privacy/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://fosterstack.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FosterStack. Infrastructure worth keeping — and kept patched.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="FosterStack">
+<link rel="canonical" href="https://fosterstack.com/privacy/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #16181d; --muted: #5b6472; --line: #e4e7ec;
+    --accent: #0d7a5f; --accent-fg: #ffffff; --card: #f6f8f9; --warn-bg: #fff7ed; --warn-line: #fdba74;
+    --mark: #0f4d66;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101318; --fg: #e8eaf0; --muted: #98a2b3; --line: #262c36;
+      --accent: #2fbf95; --accent-fg: #08110e; --card: #171c23; --warn-bg: #241a10; --warn-line: #7c4a12;
+      --mark: #e8eaf0;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+  header.site { max-width: 44rem; margin: 0 auto; padding: 1.25rem; display: flex; align-items: baseline; gap: .6rem; }
+  .logo { font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; }
+  .logo span { color: var(--accent); }
+  .logo .mark { width: 1.2em; height: 1.2em; vertical-align: -.24em; margin-right: .4em; }
+  .tag { color: var(--muted); font-size: .85rem; }
+  .notice {
+    background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px;
+    padding: .7rem 1rem; font-size: .92rem; margin: 1.5rem 0 2.5rem;
+  }
+  h1 { font-size: 2rem; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 1rem; }
+  .lede { font-size: 1.12rem; color: var(--muted); margin-bottom: 2rem; }
+  h2 { font-size: 1.25rem; margin: 3rem 0 .9rem; letter-spacing: -.01em; }
+  p + p { margin-top: .8rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .8rem; margin-top: 1rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; }
+  .card h3 { font-size: .98rem; margin-bottom: .35rem; }
+  .card p { font-size: .9rem; color: var(--muted); }
+  ul.trust { list-style: none; margin-top: .5rem; }
+  ul.trust li { padding: .45rem 0 .45rem 1.6rem; position: relative; }
+  ul.trust li::before { content: "✓"; position: absolute; left: .2rem; color: var(--accent); font-weight: 700; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em; }
+  code { background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: .1em .35em; }
+  pre code { background: none; border: 0; padding: 0; color: inherit; font-size: 1em; }
+  button {
+    padding: .7rem 1.3rem; font-size: 1rem; font-weight: 600; cursor: pointer;
+    background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 8px;
+  }
+  button:disabled { opacity: .6; cursor: default; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; margin-top: 1rem; }
+  th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  pre { background: #0f172a; color: #e2e8f0; padding: .9rem 1rem; border-radius: 8px;
+        overflow-x: auto; font-size: .9rem; line-height: 1.5; }
+  .cta-row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.1rem; }
+  .btn { display: inline-block; padding: .55rem 1rem; border-radius: 8px; font-weight: 600;
+         text-decoration: none; background: var(--accent); color: var(--accent-fg); }
+  .btn-secondary { background: transparent; color: inherit; border: 1px solid var(--muted); }
+  .muted-note { color: var(--muted); font-size: .93rem; margin-top: 1.1rem; }
+  footer { border-top: 1px solid var(--line); margin-top: 4rem; padding: 1.5rem 1.25rem 3rem; }
+  footer div { max-width: 44rem; margin: 0 auto; color: var(--muted); font-size: .82rem; }
+  a { color: var(--accent); }
+  code { overflow-wrap: anywhere; }
+  pre code { overflow-wrap: normal; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  main ul { margin: .8rem 0 0 1.4rem; }
+  main li + li { margin-top: .4rem; }
+  blockquote { margin: .8rem 0 0 1.5rem; }
+  .tablewrap { overflow-x: auto; }
+  h1 + p, h1 + .notice { margin-top: 0; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="logo"><svg class="mark" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><rect x="12" y="14" width="72" height="18" rx="5" fill="var(--mark)"/><rect x="12" y="39" width="48" height="18" rx="5" fill="var(--mark)"/><rect x="12" y="64" width="26" height="18" rx="5" fill="var(--accent)"/></svg>foster<span>stack</span></div>
+  <div class="tag">Infrastructure worth keeping — and kept patched.</div>
+</header>
+<main>
+  <h1>FOSTERSTACK LLC PRIVACY POLICY</h1>
+  <p>Last Updated: [Effective Date]</p>
+  <h2>1. Introduction and Scope</h2>
+  <p>FosterStack LLC, a North Carolina limited liability company (“FosterStack,” “we,” “us,” or “our”), develops and licenses self hosted software products, beginning with a build caching engine for software development and continuous integration pipelines (together, the “Software”). This Privacy Policy explains what information we keep, why we keep it, and who helps us handle it.</p>
+  <p>This policy applies to our websites at fosterstack.com, fosterstack.dev, fosterstack.org, fosterstack.net, fosterstack.io, fosterstack.ai, and fosterstack.co (together, the “Website”). The Website is served at fosterstack.com, and the other six domains only redirect to it. This policy also applies to the purchase and administration of paid subscriptions, including subscriptions purchased through an Order Form, to license key issuance and recovery, to support correspondence, and to the delivery of Compliance Tier materials (together with the Software, the “Services”).</p>
+  <p>Our Services are offered to businesses and other organizations, not to individuals for personal, family, or household use. When we refer to “you,” we mean the organization that purchases or uses the Services and the individuals who act on its behalf.</p>
+  <h2>2. The Software Runs on Your Infrastructure, Not Ours</h2>
+  <p>The Software is downloaded by you and runs entirely on infrastructure that you own or control, such as your own servers or your private cloud environment. FosterStack does not host, operate, or sit in the runtime path of your builds. A running installation of the Software, whether the free core or a paid tier, never contacts FosterStack for any reason. It sends us no license checks, update checks, telemetry, or usage data. Any network connections made by paid features run only to systems you configure.</p>
+  <p>As a result, FosterStack has no access to, and does not collect, receive, inspect, or store, any of the following: your source code; your build artifacts, compiled binaries, or cache contents; your dependencies or package manifests; your environment variables, secrets, or credentials; your pipeline configurations; or any other data processed by the Software within your environment (together, “Customer Build Data”).</p>
+  <p>Because Customer Build Data never leaves your environment, you remain solely responsible for securing it, including access controls, backups, and the configuration of the systems on which the Software runs. FosterStack is not a processor, custodian, or host of Customer Build Data.</p>
+  <p>FosterStack acts as an independent controller (and, to the extent applicable United States state privacy laws use the term, a “business”) only with respect to the limited billing, licensing, and support information described in this policy. FosterStack does not act as a processor or service provider on your behalf for any data, because no Customer Build Data is ever made available to us.</p>
+  <h2>3. Records FosterStack Keeps</h2>
+  <p>FosterStack is designed to hold as little information about its customers as possible. We do not maintain user accounts or passwords. The exceptions are the records we need for billing, key recovery, and support, which are described below. Billing and key records are tied to the random identifier contained in each license key, not to your name.</p>
+  <div class="tablewrap"><table>
+  <thead>
+  <tr><th>Record</th><th>How we receive it</th><th>Where it is kept</th></tr>
+  </thead>
+  <tbody>
+  <tr><td>Billing records: Stripe customer and subscription identifiers, tier, and subscription dates</td><td>From Stripe when you subscribe or renew</td><td>Our license database</td></tr>
+  <tr><td>Key identifier: the opaque random identifier contained in each license key</td><td>Generated by us when a key is issued</td><td>Our license database</td></tr>
+  <tr><td>Key material: the signed license keys we issue</td><td>Generated by us when a subscription payment is made</td><td>Our license database</td></tr>
+  <tr><td>Approval records for each key we issue</td><td>Created by us when a key is approved for issue</td><td>Our license database</td></tr>
+  <tr><td>Order Forms we issue, which contain your organization’s legal name and address and, if you sign one for your records and send it to us, the name and title of the person who signed</td><td>Prepared by us when you purchase through an Order Form</td><td>Our business records</td></tr>
+  <tr><td>Invoice requests: the name, email address, company, and billing address you enter on the invoice request page</td><td>From you, when you ask to pay by invoice</td><td>Passed to Stripe to create your customer record and invoice. To limit abuse of the form, we keep a keyed fingerprint of your network address for up to two days and a keyed fingerprint of your billing email address for 24 hours. Stripe holds the email address itself.</td></tr>
+  <tr><td>Backend log data: request identifiers, routes, response status, and timing, with no IP addresses</td><td>Automatically, when you use the key recovery page, the invoice request page, or our other backend services</td><td>Our backend logs on Amazon Web Services, which expire after 30 days</td></tr>
+  <tr><td>Website traffic data: each visitor’s IP address, the requested page, and the response status, together with browser error reports</td><td>Automatically, when you visit the Website</td><td>Cloudflare, as described in Section 5</td></tr>
+  <tr><td>Error alarms from our systems, which may include technical details of the request that failed</td><td>Automatically, when one of our systems reports an error</td><td>Routed to the person who operates FosterStack</td></tr>
+  <tr><td>Support correspondence (sender name, email address, and message contents)</td><td>From you, when you email support@fosterstack.com</td><td>Our support mailbox and our operations server</td></tr>
+  <tr><td>Support knowledge base entries, recording the symptom, cause, and fix for each issue</td><td>Written by us from support requests</td><td>Our internal knowledge base, which never records names or contact details</td></tr>
+  </tbody></table></div>
+  <p>Our servers do not write visitors’ IP addresses to logs. To limit abuse of the invoice request form, we keep a keyed fingerprint of the visitor’s network address for up to two days and of the billing email address for 24 hours. Stripe also holds your billing contact details, including billing email addresses, as described in Section 4. We do not collect sensitive personal information, biometric identifiers, precise geolocation, or information about protected characteristics. We do not purchase information about you from data brokers or other third parties.</p>
+  <h2>4. Payments Are Handled by Stripe</h2>
+  <p>All payment processing for the Services is performed by Stripe, Inc. (“Stripe”) through Stripe’s hosted checkout, billing portal, and invoices. When you subscribe, you enter your payment card details, billing name, billing address, and billing email address directly into Stripe’s systems. Stripe also generates and delivers your invoices, receipts, and renewal notices.</p>
+  <p>FosterStack never captures, receives, or stores your full payment card number, card security code, or bank account details. Stripe holds your billing contact information as our payment processor, and we view it in Stripe when needed to administer your subscription, recover a key, deliver Compliance Tier materials, respond to a support request, or resolve a payment issue.</p>
+  <p>Stripe processes your information under its own privacy policy, available at stripe.com/privacy.</p>
+  <h2>5. Our Website Does Not Track You</h2>
+  <p>The Website does not use tracking cookies, web analytics services, advertising pixels, session recording tools, or third party tracking scripts, and it does not contain marketing forms or newsletter signups. Its only forms are the key recovery form and the invoice request form described in Sections 3 and 6. The Website is hosted by Cloudflare, which sees the IP address of each visitor and may receive error reports from visitors’ browsers when a page fails to load correctly.</p>
+  <p>When you click through to purchase a subscription or manage your billing, you leave the Website and enter Stripe’s hosted checkout or billing portal. Stripe may use its own cookies and similar technologies on those pages for security, fraud prevention, and payment functionality, as described in Stripe’s privacy and cookie policies. FosterStack does not control and does not receive information from those technologies.</p>
+  <p>Because we do not track visitors across websites over time, we do not respond differently to “Do Not Track” browser signals or Global Privacy Control signals; there is no tracking for those signals to turn off.</p>
+  <h2>6. License Keys, Key Recovery, and Compliance Tier Letters</h2>
+  <p><strong>How license keys work.</strong> A license key is a short piece of digitally signed text that you place in the Software’s configuration. The Software verifies the signature locally, against public keys built into each release. No network connection is involved, so an air gapped installation operates exactly like a connected one. A key states the tier, an opaque random subscription identifier, the issue date, a validity date, and an expiration date. The key itself carries no name or email address, but our license database links its identifier to your Stripe subscription and customer identifiers, which is how key recovery works. Because the Software never contacts us, FosterStack does not receive license keys, IP addresses, or any other information from installed copies.</p>
+  <p><strong>Revocation.</strong> When a license is revoked, for example following a chargeback, we add that key’s subscription identifier to a revocation list included in later releases of the Software. The revocation list contains no other information about you.</p>
+  <p><strong>Key recovery. </strong>When you ask for a license key through the resend function, we look up your subscription in Stripe and email the key to the billing email address on your Stripe record. We never store the address you type. It is used once to send your key and then discarded. Amazon's email service keeps any address that bounces or reports a message as spam, so that it is not mailed again. We send a license key by email only when you ask through the resend function, when you request one from support during an outage, or when we replace keys after a change to our signing key, and each goes only to the billing email address on your Stripe record.</p>
+  <p><strong>Compliance Tier materials.</strong> The monthly letter is a single document, the same for every Compliance Tier customer, so it contains no customer name or other information about you. When we send a letter or an approved copy of the controls document, only the delivery address is taken from Stripe at the time of sending, and nothing about you is stored. Amazon's email service keeps any address that bounces or reports a message as spam, so that it is not mailed again. These materials are sent through Amazon SES from no-reply@fosterstack.com. They are also public documents, published on the Website with our release evidence, and we keep them as public release records. If we answer a security questionnaire for you, we keep it as ordinary business correspondence, with no fixed retention period.</p>
+  <p><strong>Order Forms.</strong> If you purchase through an Order Form, we keep the Order Form we issued, which contains your organization’s legal name and address and, if you sign it for your records and send it to us, the name and title of the person who signed it.</p>
+  <p><strong>Software downloads.</strong> The Software is distributed through GitHub, the GitHub Container Registry, and Docker Hub. When you download the Software from those platforms, the platform’s own privacy policy governs any information it collects. FosterStack receives from those platforms, at most, aggregate download statistics that do not identify you.</p>
+  <h2>7. How We Use Information</h2>
+  <p>We use the limited information described above only to:</p>
+  <ul>
+  <li>issue, renew, recover, and revoke license keys, including adding a revoked key’s subscription identifier to the revocation list in later releases following a chargeback or payment reversal, as described in the Terms of Service;</li>
+  <li>administer subscriptions and Order Forms, process renewals, and handle cancellations and any refunds;</li>
+  <li>send Compliance Tier materials;</li>
+  <li>respond to support requests, and maintain a support knowledge base that records the symptom, cause, and fix for each issue without recording names;</li>
+  <li>monitor, diagnose, and fix errors in the Website and our backend systems, and enforce our license terms; and</li>
+  <li>comply with legal obligations, enforce our Terms of Service, and protect our rights and the rights of others.</li>
+  </ul>
+  <p>We do not use any information for advertising, profiling, or automated decision making that produces legal or similarly significant effects. We do not send marketing emails. Stripe sends transactional billing communications, including receipts and renewal reminders, on our behalf.</p>
+  <h2>8. How We Share Information</h2>
+  <p>FosterStack does not sell, rent, or share personal information for cross context behavioral advertising, and has not done so in the preceding 12 months. We disclose information only in the following circumstances.</p>
+  <p><strong>Service providers.</strong> We use the following vendors, listed by role:</p>
+  <div class="tablewrap"><table>
+  <thead>
+  <tr><th>Vendor</th><th>Role</th><th>Information involved</th></tr>
+  </thead>
+  <tbody>
+  <tr><td>Stripe, Inc.</td><td>Payment processing, invoicing, billing communications, and customer lookup for key recovery</td><td>Billing contact details, payment details, and Stripe identifiers</td></tr>
+  <tr><td>Amazon Web Services, including Amazon SES</td><td>Hosting of our payments backend, which receives visitors’ IP addresses directly when they use our forms, does not log them, and uses them only to build the keyed fingerprint described in Section 3; our license database and its logs; and delivery of license key emails and Compliance Tier materials through Amazon SES, all sent from no-reply@fosterstack.com</td><td>Stripe identifiers, license key records, backend log data, keyed fingerprints, visitor IP addresses received but not logged, invoice request details passed to Stripe, recipient email addresses, and message contents</td></tr>
+  <tr><td>Cloudflare</td><td>Hosting of the Website pages and DNS</td><td>Visitor IP addresses, request details, and browser error reports</td></tr>
+  <tr><td>Google Workspace</td><td>Support email</td><td>Support correspondence</td></tr>
+  </tbody></table></div>
+  <p><strong>AI systems.</strong> We use AI systems to help draft replies to support correspondence and to help develop the Software. Support correspondence, which may include the sender’s name and email address, may be processed by those systems, and every reply is checked before it is sent. No billing data or customer build data reaches those systems.</p>
+  <p><strong>Legal requirements and protection of rights.</strong> We may disclose information if we believe in good faith that disclosure is required by law, subpoena, or other legal process, or is necessary to enforce our Terms of Service, investigate fraud or license circumvention, or protect the rights, property, or safety of FosterStack, our customers, or others.</p>
+  <p><strong>Business transfers.</strong> If FosterStack is involved in a merger, acquisition, financing, reorganization, or sale of all or part of its assets, information may be transferred as part of that transaction, subject to this policy.</p>
+  <h2>9. Data Retention and Security</h2>
+  <p>We do not set fixed retention periods for the records described in this policy. We keep them for as long as they are useful for billing, key recovery, support, and legal purposes. There are three exceptions. Our backend logs expire automatically after 30 days; the keyed fingerprints that limit abuse of the invoice request form expire after about two days for network addresses and 24 hours for billing email addresses; and our backups may keep deleted records for a period of time until those backups are replaced. Records of purchases that have ended are kept so that we can answer billing, tax, refund, and key questions that arise later. Stripe retains the information it holds under its own policies.</p>
+  <p>We protect the information we hold with reasonable administrative, technical, and physical safeguards, including encryption of data in transit, restricted access to our license database, and cryptographic signing of license keys. Our strongest safeguard is architectural: by not collecting Customer Build Data or payment details, and by designing the Software so that installed copies never contact us, we eliminate most of the risk that a breach of our systems could expose your data. No method of transmission or storage is completely secure, however, and we cannot guarantee absolute security. If we experience a security incident affecting personal information we hold, we will notify affected parties as required by applicable law.</p>
+  <h2>10. Your Privacy Rights</h2>
+  <p>Depending on where you live, including California, Virginia, Colorado, Connecticut, Texas, Oregon, and other states with comprehensive privacy laws, you may have the right to: (a) know what personal information we hold about you and how we use and disclose it; (b) obtain a copy of that information in a portable format; (c) request correction of inaccurate information; (d) request deletion of your information; and (e) not be discriminated against for exercising these rights. Because we do not sell or share personal information, use it for targeted advertising, or engage in profiling, there is no sale, sharing, or profiling activity for you to opt out of.</p>
+  <p>To make a request, email support@fosterstack.com. You may use an authorized agent.</p>
+  <p>Please note that deleting the records associated with an active subscription will end our ability to recover your key, issue renewal keys, and send Compliance Tier letters. A key already installed in your environment will continue to work until its own expiration date. We may also retain certain records where the law requires or permits, such as transaction records needed for tax purposes.</p>
+  <p><strong>Legal bases for processing.</strong> Where the law of your jurisdiction requires a legal basis for processing personal information, such as the EU or UK General Data Protection Regulation, we rely on the following: (a) performance of our contract with you, to issue, renew, and service your license, administer billing, send Compliance Tier letters, and respond to support requests; (b) our legitimate interests in securing and maintaining our Website and backend systems, preventing fraud, and enforcing our license terms, which is the basis for our logs, error alarms, revocation list, and the keyed fingerprints that limit abuse of the invoice request form; and (c) compliance with legal obligations, including tax and accounting recordkeeping.</p>
+  <h2>11. Children’s Privacy</h2>
+  <p>The Services are intended for business use and are not directed to anyone under 18. We do not knowingly collect personal information from children under 16. If we learn that we have received such information, we will delete it promptly.</p>
+  <h2>12. Changes to This Policy</h2>
+  <p>We may update this policy from time to time. When we make changes, we will revise the version number and “Last Updated” date above. If we make a material change to how we collect or use information, we will post notice on the Website before the change takes effect.</p>
+  <h2>13. Contact Us</h2>
+  <p>If you have questions about this policy or wish to exercise your privacy rights, contact us at:</p>
+  <p>FosterStack LLC</p>
+  <p>Attn: Privacy</p>
+  <p>4030 Wake Forest Rd Ste 349</p>
+  <p>Raleigh, North Carolina 27609</p>
+  <p>support@fosterstack.com</p>
+</main>
+<footer>
+  <div>
+    <p>FosterStack is not affiliated with, endorsed by, or sponsored by Gradle Inc.
+    "Gradle" and "Develocity" are trademarks of Gradle Inc., used here only to identify
+    compatibility. FosterStack contains no Gradle Inc. code; it is a clean-room implementation
+    of the documented remote build cache HTTP protocol. Apache Maven is a trademark of the
+    Apache Software Foundation; the Maven Build Cache Extension is Apache's project, not
+    ours.</p>
+    <p style="margin-top:.6rem">© 2026 FosterStack · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="https://github.com/fosterstack/cache">github.com/fosterstack/cache</a> · <a href="mailto:hello@fosterstack.com">hello@fosterstack.com</a></p>
+  </div>
+</footer>
+</body>
+</html>
