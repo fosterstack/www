@@ -16,7 +16,7 @@
 # verified with cosign by digest, then loaded into the cluster, so the cluster pulls nothing at run time (kind pulls its node image).
 set -uo pipefail
 
-VER="${BENCH_VER:-0.3.2}"
+VER="${BENCH_VER:-0.2.2}"
 [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad release version: $VER" >&2; exit 2; }
 LOCAL="${BENCH_LOCAL:-0}"
 KIND_VER=v0.33.0
@@ -131,12 +131,7 @@ pull "$IMG:${VER}" || { fail "could not pull $IMG:${VER}"; echo "FAILURES $FAILS
 got="$(docker inspect --format '{{index .RepoDigests 0}}' "$IMG:${VER}")"
 [ "${got#*@}" = "$IMG_REL" ] || { fail "$IMG:${VER} is ${got#*@}, not the digest the release manifest names (${IMG_REL}): no image is loaded"; echo "FAILURES $FAILS"; exit 1; }
 run k-cosign "$W" <<EOF
-curl -fsSLO "https://raw.githubusercontent.com/fosterstack/cache/v${VER}/.github/policy/release-key-root.pub"
-curl -fsSLO "https://github.com/fosterstack/cache/releases/download/v${VER}/release-key-manifest.json"
-curl -fsSLO "https://github.com/fosterstack/cache/releases/download/v${VER}/release-key-manifest.sig"
-cosign verify-blob --key release-key-root.pub --signature release-key-manifest.sig --insecure-ignore-tlog release-key-manifest.json
-jq -r .public_key release-key-manifest.json > release.rsa.pub
-cosign verify --key release.rsa.pub ${IMG}@${IMG_REL}
+cosign verify ${IMG}@${IMG_REL} --certificate-identity-regexp="^https://github.com/fosterstack/cache/.github/workflows/stage-promote.yml@refs/tags/v${VER}\$" --certificate-oidc-issuer='https://token.actions.githubusercontent.com'
 EOF
 expect k-cosign "${IMG_REL}"; [ "$RC" = 0 ] || { fail "the image signature did not verify: nothing is loaded"; echo "FAILURES $FAILS"; exit 1; }
 

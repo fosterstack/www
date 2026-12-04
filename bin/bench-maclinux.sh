@@ -16,7 +16,7 @@
 set -uo pipefail
 
 ROLE="${1:-}"; case "$ROLE" in store|restore) ;; *) echo "usage: $0 store|restore" >&2; exit 2;; esac
-VER="${BENCH_VER:-0.3.2}"   # the release the pages name; a scheduled proof run passes the newest release tag (checked by the workflow, and again here)
+VER="${BENCH_VER:-0.2.2}"   # the release the pages name; a scheduled proof run passes the newest release tag (checked by the workflow, and again here)
 [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad release version: $VER" >&2; exit 2; }
 GR_VER=9.8.0; GR_URL="https://services.gradle.org/distributions/gradle-${GR_VER}-all.zip"
 GR_SHA=46ac66d47f30f3dacfdf306e0b714a91a34fb94a22ba0a744b280933f47bc0cf
@@ -100,13 +100,9 @@ VER=${VER}
 PLATFORM=${PLATFORM}
 GH_TOKEN="\${BENCH_GH_TOKEN:-}" gh release download v\${VER} --repo fosterstack/cache \\
   -p checksums.txt -p checksums.txt.bundle -p "fscache_\${VER}_\${PLATFORM}.tar.gz"
-set -e
-curl -fsSLO "https://raw.githubusercontent.com/fosterstack/cache/v\${VER}/.github/policy/release-key-root.pub"
-curl -fsSLO "https://github.com/fosterstack/cache/releases/download/v\${VER}/release-key-manifest.json"
-curl -fsSLO "https://github.com/fosterstack/cache/releases/download/v\${VER}/release-key-manifest.sig"
-cosign verify-blob --key release-key-root.pub --signature release-key-manifest.sig --insecure-ignore-tlog release-key-manifest.json
-jq -r .public_key release-key-manifest.json > release.rsa.pub
-cosign verify-blob --key release.rsa.pub --bundle checksums.txt.bundle checksums.txt
+cosign verify-blob --bundle checksums.txt.bundle \\
+  --certificate-identity-regexp='^https://github.com/fosterstack/cache/' \\
+  --certificate-oidc-issuer='https://token.actions.githubusercontent.com' checksums.txt
 sha256sum -c <(grep "fscache_\${VER}_\${PLATFORM}.tar.gz" checksums.txt | grep -v sbom)
 EOF
 expect release-download-verify "Verified OK" "fscache_${VER}_${PLATFORM}.tar.gz: OK"

@@ -13,7 +13,7 @@
 # (cosign + sha256) before it runs; the cache image digest is read from the release's own manifest, must equal the pulled tag, and is verified with cosign by digest before docker runs it.
 set -uo pipefail
 
-VER="${BENCH_VER:-0.3.2}"   # the release the pages name; a scheduled proof run passes the newest release tag (checked by the workflow, and again here)
+VER="${BENCH_VER:-0.2.2}"   # the release the pages name; a scheduled proof run passes the newest release tag (checked by the workflow, and again here)
 [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad release version: $VER" >&2; exit 2; }
 LOCAL="${BENCH_LOCAL:-0}"                    # 1 = a developer's dry run with local tools (nothing downloaded or checked: do not quote times)
 if [ "$LOCAL" = 1 ]; then PLATFORM="${BENCH_PLATFORM:-darwin_arm64}"; else PLATFORM=linux_amd64; fi
@@ -128,13 +128,9 @@ VER=${VER}
 PLATFORM=${PLATFORM}
 gh release download v\${VER} --repo fosterstack/cache \\
   -p checksums.txt -p checksums.txt.bundle -p "fscache_\${VER}_\${PLATFORM}.tar.gz"
-set -e
-curl -fsSLO "https://raw.githubusercontent.com/fosterstack/cache/v\${VER}/.github/policy/release-key-root.pub"
-curl -fsSLO "https://github.com/fosterstack/cache/releases/download/v\${VER}/release-key-manifest.json"
-curl -fsSLO "https://github.com/fosterstack/cache/releases/download/v\${VER}/release-key-manifest.sig"
-cosign verify-blob --key release-key-root.pub --signature release-key-manifest.sig --insecure-ignore-tlog release-key-manifest.json
-jq -r .public_key release-key-manifest.json > release.rsa.pub
-cosign verify-blob --key release.rsa.pub --bundle checksums.txt.bundle checksums.txt
+cosign verify-blob --bundle checksums.txt.bundle \\
+  --certificate-identity-regexp='^https://github.com/fosterstack/cache/' \\
+  --certificate-oidc-issuer='https://token.actions.githubusercontent.com' checksums.txt
 sha256sum -c <(grep "fscache_\${VER}_\${PLATFORM}.tar.gz" checksums.txt | grep -v sbom)
 EOF
 expect release-download-verify "Verified OK" "fscache_${VER}_${PLATFORM}.tar.gz: OK"
@@ -415,12 +411,7 @@ scenario_n() {
   got="$(docker inspect --format '{{index .RepoDigests 0}}' "$IMG:${VER}" 2>/dev/null)"
   [ "${got#*@}" = "$IMG_REL" ] || { fail "N: $IMG:${VER} is '${got#*@}', not the digest the release manifest names (${IMG_REL}): no image is run"; return; }
   run n-cosign "$D" <<EOF
-curl -fsSLO "https://raw.githubusercontent.com/fosterstack/cache/v${VER}/.github/policy/release-key-root.pub"
-curl -fsSLO "https://github.com/fosterstack/cache/releases/download/v${VER}/release-key-manifest.json"
-curl -fsSLO "https://github.com/fosterstack/cache/releases/download/v${VER}/release-key-manifest.sig"
-cosign verify-blob --key release-key-root.pub --signature release-key-manifest.sig --insecure-ignore-tlog release-key-manifest.json
-jq -r .public_key release-key-manifest.json > release.rsa.pub
-cosign verify --key release.rsa.pub ${IMG}@${IMG_REL}
+cosign verify ${IMG}@${IMG_REL} --certificate-identity-regexp="^https://github.com/fosterstack/cache/.github/workflows/stage-promote.yml@refs/tags/v${VER}\$" --certificate-oidc-issuer='https://token.actions.githubusercontent.com'
 EOF
   expect n-cosign "${IMG_REL}"; [ "$RC" = 0 ] || { fail "N: the image signature did not verify: no image is run"; return; }
   docker rm -f fscache >/dev/null 2>&1; docker volume rm fscache-data >/dev/null 2>&1

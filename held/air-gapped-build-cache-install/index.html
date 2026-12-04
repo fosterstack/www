@@ -110,7 +110,7 @@ cosign verify-blob --key release.rsa.pub --bundle checksums.txt.bundle checksums
 
 # 2. Prove your archive matches it
 sha256sum -c &lt;(grep "fscache_X.Y.Z_linux_amd64.tar.gz" checksums.txt | grep -v sbom)</code></pre>
-  <p><code>release.rsa.pub</code> is our release public key. Get it and check it with the steps in <a href="https://github.com/fosterstack/cache/blob/main/docs/verify-key.md">Check the release key</a> before you run the commands above.</p>
+  <p><code>release.rsa.pub</code> is our release public key. Make it, and check it, with the key check in the first step of <a href="/verify-a-release/#check-the-release-key">verify a release yourself</a>, before you run the commands above.</p>
   <p><code>grep -v sbom</code> drops the SBOM line, because that file is not carried across.</p>
   <p>Both steps matter. The checksum alone only shows the archive matches a file you carried beside it. The signature is what ties that file to us.</p>
 

@@ -112,6 +112,7 @@
     <li><strong>Check.</strong> The scanners we list (the list is in the repository), the Gradle and Maven tests, and the no-phone-home test (a test that the server makes no outbound connections) run against the exact images. The stage records its verdict for those digests, and a signing job countersigns it. A finding blocks the release unless a published VEX statement (our note on whether a finding applies) explains why it does not apply.</li>
     <li><strong>Release.</strong> The only stage that can publish. It verifies every earlier signature together, then publishes the same digests that were built and judged, with no rebuild.</li>
   </ol>
+  <p class="muted-note">The full description is in <a href="https://github.com/fosterstack/cache/blob/main/RELEASING.md">the release process</a>.</p>
 
   <h2>What you get with each release</h2>
   <ul class="trust">
