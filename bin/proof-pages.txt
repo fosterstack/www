@@ -1,10 +1,9 @@
 # job id <TAB> the public pages whose commands that job runs (read by bin/proof-report.sh to name pages in a failure issue)
 bench-miss-cost	remote-build-cache-miss-cost
 bench-server-down	build-cache-server-down-what-happens
-bench-verify-release	verify-a-release
-bench-setup-pages	first-15-minutes-build-cache, maven-remote-build-cache-setup
+bench-setup-pages	maven-remote-build-cache-setup
 bench-howto-pages	laptop-builds-reuse-ci-build-cache, gradle-build-cache-ci-writes-developers-read, build-cache-docker-compose-production
-bench-howto-pages-2	gradle-remote-build-cache-private-ca-https, migrate-build-cache-node, build-cache-docker-compose-production
+bench-howto-pages-2	gradle-remote-build-cache-private-ca-https, build-cache-docker-compose-production
 bench-howto-pages-3	gradle-remote-cache-not-working, upgrade-build-cache-server
 bench-k8s-page	gradle-build-cache-kubernetes
 bench-ga-page	github-actions-remote-build-cache

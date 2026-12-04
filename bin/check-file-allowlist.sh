@@ -32,6 +32,7 @@ ALLOW_PATTERNS=(
   '^favicon\.(ico|svg)$'
   '^favicon-(16|32)\.png$'
   '^apple-touch-icon\.png$'
+  '^og-image\.png$'
   '^\.gitignore$'
   '^\.well-known/security\.txt$'
   '^\.githooks/pre-commit$'
@@ -45,8 +46,6 @@ ALLOW_PATTERNS=(
   '^bin/bench-server-down\.sh$'
   '^bin/bench-android\.sh$'
   '^bin/demo-github-actions\.sh$'
-  '^bin/bench-verify-release\.sh$'
-  '^bin/bench-verify-release-inner\.sh$'
   '^bin/bench-setup-pages\.sh$'
   '^bin/bench-howto-pages\.sh$'
   '^bin/bench-maclinux\.sh$'
@@ -72,6 +71,8 @@ ALLOW_PATTERNS=(
   '^\.github/workflows/[A-Za-z0-9_-][A-Za-z0-9._-]*\.ya?ml$'
   '^functions/(api/)?[A-Za-z0-9._-]+\.js$'
   '^[A-Za-z0-9._-]+/index\.html$'   # pre-positioned pages, e.g. bcn-removed/index.html
+  '^held/[A-Za-z0-9._-]+/index\.html$'   # pages kept but not published, see held/ in the README
+  '^held/redirects\.txt$'
 )
 
 # The only dot-prefixed paths allowed to exist. .github/ is where GitHub requires

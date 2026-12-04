@@ -2,72 +2,131 @@
 # (the bcn-watch trigger). The draft page is NOT kept in this repo: everything
 # tracked here is public and is served, dot-prefixed folders included. Until
 # publication, any stray inbound link lands on the homepage instead of a 404.
-/bcn-removed/* / 302
 
 # Wave 1 consolidation (approved): each removed page redirects to its survivor. Two lines each: a rule with a trailing slash does not match the URL without one.
-/remote-build-cache-security/ /can-someone-poison-our-build-cache/#remote-build-cache-security 301
-/remote-build-cache-security /can-someone-poison-our-build-cache/#remote-build-cache-security 301
-/gradle-build-cache-http-status-codes/ /gradle-remote-build-cache-authentication/#gradle-build-cache-http-status-codes 301
-/gradle-build-cache-http-status-codes /gradle-remote-build-cache-authentication/#gradle-build-cache-http-status-codes 301
-/verify-container-image-signature-cosign/ /verify-a-release/#verify-container-image-signature-cosign 301
-/verify-container-image-signature-cosign /verify-a-release/#verify-container-image-signature-cosign 301
-/long-term-support-build-cache/ /security/#long-term-support-build-cache 301
-/long-term-support-build-cache /security/#long-term-support-build-cache 301
-/gradle-build-cache-docker-compose/ /build-cache-docker-compose-production/#gradle-build-cache-docker-compose 301
-/gradle-build-cache-docker-compose /build-cache-docker-compose-production/#gradle-build-cache-docker-compose 301
+/verify-container-image-signature-cosign/ https://github.com/fosterstack/cache/blob/main/docs/verify-release.md 301
+/verify-container-image-signature-cosign https://github.com/fosterstack/cache/blob/main/docs/verify-release.md 301
+/long-term-support-build-cache/ https://github.com/fosterstack/cache/blob/main/SECURITY.md#supported-versions 301
+/long-term-support-build-cache https://github.com/fosterstack/cache/blob/main/SECURITY.md#supported-versions 301
 
 # Wave 2 consolidation (approved): each removed page redirects to its survivor. Two lines each: a rule with a trailing slash does not match the URL without one.
-/build-cache-survives-restart/ /restart-build-cache-server-while-builds-run/#build-cache-survives-restart 301
-/build-cache-survives-restart /restart-build-cache-server-while-builds-run/#build-cache-survives-restart 301
-/back-up-and-restore-build-cache/ /upgrade-build-cache-server/#back-up-and-restore-build-cache 301
-/back-up-and-restore-build-cache /upgrade-build-cache-server/#back-up-and-restore-build-cache 301
-/migrate-maven-build-cache-to-a-new-server/ /upgrade-build-cache-server/#migrate-maven-build-cache-to-a-new-server 301
-/migrate-maven-build-cache-to-a-new-server /upgrade-build-cache-server/#migrate-maven-build-cache-to-a-new-server 301
-/run-two-build-cache-servers/ /build-cache-server-down-what-happens/#run-two-build-cache-servers 301
-/run-two-build-cache-servers /build-cache-server-down-what-happens/#run-two-build-cache-servers 301
-/run-build-cache-on-a-small-vm-or-laptop/ /build-cache-server-sizing/#run-build-cache-on-a-small-vm-or-laptop 301
-/run-build-cache-on-a-small-vm-or-laptop /build-cache-server-sizing/#run-build-cache-on-a-small-vm-or-laptop 301
-/how-many-builds-one-build-cache-server-at-once/ /build-cache-server-sizing/#how-many-builds-one-build-cache-server-at-once 301
-/how-many-builds-one-build-cache-server-at-once /build-cache-server-sizing/#how-many-builds-one-build-cache-server-at-once 301
-/maven-build-cache-what-is-stored/ /what-gradle-stores-in-build-cache/#maven-build-cache-what-is-stored 301
-/maven-build-cache-what-is-stored /what-gradle-stores-in-build-cache/#maven-build-cache-what-is-stored 301
-/build-cache-disk-full-what-happens/ /build-cache-eviction-size-limit/#build-cache-disk-full-what-happens 301
-/build-cache-disk-full-what-happens /build-cache-eviction-size-limit/#build-cache-disk-full-what-happens 301
-/build-cache-permission-denied-data-directory/ /build-cache-server-wont-start-errors/#build-cache-permission-denied-data-directory 301
-/build-cache-permission-denied-data-directory /build-cache-server-wont-start-errors/#build-cache-permission-denied-data-directory 301
-/monitor-build-cache-prometheus-grafana/ /is-the-build-cache-server-healthy-what-to-alert-on/#monitor-build-cache-prometheus-grafana 301
-/monitor-build-cache-prometheus-grafana /is-the-build-cache-server-healthy-what-to-alert-on/#monitor-build-cache-prometheus-grafana 301
 
 # Wave 3 consolidation (approved): each removed page redirects to its survivor. Two lines each: a rule with a trailing slash does not match the URL without one.
 /build-cache-node-faq/ /build-cache-node-end-of-life/#build-cache-node-faq 301
 /build-cache-node-faq /build-cache-node-end-of-life/#build-cache-node-faq 301
-/build-cache-node-migration-checklist/ /migrate-build-cache-node/#build-cache-node-migration-checklist 301
-/build-cache-node-migration-checklist /migrate-build-cache-node/#build-cache-node-migration-checklist 301
-/verify-replacement-build-cache/ /migrate-build-cache-node/#verify-replacement-build-cache 301
-/verify-replacement-build-cache /migrate-build-cache-node/#verify-replacement-build-cache 301
-/gradle-build-cache-tutorial/ /first-15-minutes-build-cache/#gradle-build-cache-tutorial 301
-/gradle-build-cache-tutorial /first-15-minutes-build-cache/#gradle-build-cache-tutorial 301
-/gradle-build-cache-hit-rate-low/ /gradle-remote-cache-not-working/#gradle-build-cache-hit-rate-low 301
-/gradle-build-cache-hit-rate-low /gradle-remote-cache-not-working/#gradle-build-cache-hit-rate-low 301
-/build-cache-cold-after-gradle-or-maven-upgrade/ /gradle-remote-cache-not-working/#build-cache-cold-after-gradle-or-maven-upgrade 301
-/build-cache-cold-after-gradle-or-maven-upgrade /gradle-remote-cache-not-working/#build-cache-cold-after-gradle-or-maven-upgrade 301
-/build-cache-one-module-changed-what-rebuilds/ /why-did-this-task-miss-the-build-cache/#build-cache-one-module-changed-what-rebuilds 301
-/build-cache-one-module-changed-what-rebuilds /why-did-this-task-miss-the-build-cache/#build-cache-one-module-changed-what-rebuilds 301
-/gradle-build-cache-buildsrc-included-builds/ /gradle-build-cache-monorepo/#gradle-build-cache-buildsrc-included-builds 301
-/gradle-build-cache-buildsrc-included-builds /gradle-build-cache-monorepo/#gradle-build-cache-buildsrc-included-builds 301
-/maven-build-cache-skip-tests/ /gradle-test-task-from-cache/#maven-build-cache-skip-tests 301
-/maven-build-cache-skip-tests /gradle-test-task-from-cache/#maven-build-cache-skip-tests 301
-/gradle-configuration-cache-vs-build-cache/ /gradle-build-cache-enable-disable/#gradle-configuration-cache-vs-build-cache 301
-/gradle-configuration-cache-vs-build-cache /gradle-build-cache-enable-disable/#gradle-configuration-cache-vs-build-cache 301
+/build-cache-node-migration-checklist/ https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md 301
+/build-cache-node-migration-checklist https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md 301
+/verify-replacement-build-cache/ https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md 301
+/verify-replacement-build-cache https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md 301
+/gradle-build-cache-tutorial/ https://github.com/fosterstack/cache#quickstart-docker 301
+/gradle-build-cache-tutorial https://github.com/fosterstack/cache#quickstart-docker 301
 
 # Wave 4 consolidation (approved): each removed page redirects to its survivor. Two lines each: a rule with a trailing slash does not match the URL without one.
-/maven-build-cache-extension-enable-disable/ /maven-remote-build-cache-setup/#maven-build-cache-extension-enable-disable 301
-/maven-build-cache-extension-enable-disable /maven-remote-build-cache-setup/#maven-build-cache-extension-enable-disable 301
-/one-build-cache-server-gradle-and-maven/ /maven-remote-build-cache-setup/#one-build-cache-server-gradle-and-maven 301
-/one-build-cache-server-gradle-and-maven /maven-remote-build-cache-setup/#one-build-cache-server-gradle-and-maven 301
-/maven-build-cache-different-java-versions/ /maven-build-cache-extension-not-restoring/#maven-build-cache-different-java-versions 301
-/maven-build-cache-different-java-versions /maven-build-cache-extension-not-restoring/#maven-build-cache-different-java-versions 301
-/maven-build-cache-let-ci-write-developers-read/ /gradle-build-cache-ci-writes-developers-read/#maven-build-cache-let-ci-write-developers-read 301
-/maven-build-cache-let-ci-write-developers-read /gradle-build-cache-ci-writes-developers-read/#maven-build-cache-let-ci-write-developers-read 301
-/maven-build-cache-corporate-proxy/ /gradle-build-cache-corporate-proxy/#maven-build-cache-corporate-proxy 301
-/maven-build-cache-corporate-proxy /gradle-build-cache-corporate-proxy/#maven-build-cache-corporate-proxy 301
+
+# Changelog of releases before v0.3.0 removed: the page redirects to the home page. Two lines: a rule with a trailing slash does not match the URL without one.
+/changelog/ / 301
+/changelog / 301
+
+# Pages held back until they are read (kept in held/, see the README): each redirects to the home page. Two lines each: a rule with a trailing slash does not match the URL without one.
+/air-gapped-build-cache-install/ / 301
+/air-gapped-build-cache-install / 301
+/build-cache-docker-compose-production/ / 301
+/build-cache-docker-compose-production / 301
+/build-cache-eviction-size-limit/ / 301
+/build-cache-eviction-size-limit / 301
+/build-cache-hit-rate-how-to-measure/ / 301
+/build-cache-hit-rate-how-to-measure / 301
+/build-cache-server-down-what-happens/ / 301
+/build-cache-server-down-what-happens / 301
+/build-cache-server-sizing/ / 301
+/build-cache-server-sizing / 301
+/build-cache-server-wont-start-errors/ / 301
+/build-cache-server-wont-start-errors / 301
+/can-someone-poison-our-build-cache/ / 301
+/can-someone-poison-our-build-cache / 301
+/change-build-cache-logins-without-breaking-ci/ / 301
+/change-build-cache-logins-without-breaking-ci / 301
+/does-build-cache-entry-contain-source-code-or-secrets/ / 301
+/does-build-cache-entry-contain-source-code-or-secrets / 301
+/failed-or-cancelled-build-bad-results-in-cache/ / 301
+/failed-or-cancelled-build-bad-results-in-cache / 301
+/feature-branches-share-build-cache-with-main/ / 301
+/feature-branches-share-build-cache-with-main / 301
+/fips-140-3-build-cache/ / 301
+/fips-140-3-build-cache / 301
+/github-actions-remote-build-cache/ / 301
+/github-actions-remote-build-cache / 301
+/gradle-build-cache-ci-writes-developers-read/ / 301
+/gradle-build-cache-ci-writes-developers-read / 301
+/gradle-build-cache-corporate-proxy/ / 301
+/gradle-build-cache-corporate-proxy / 301
+/gradle-build-cache-docker-ci-fresh-container/ / 301
+/gradle-build-cache-docker-ci-fresh-container / 301
+/gradle-build-cache-enable-disable/ / 301
+/gradle-build-cache-enable-disable / 301
+/gradle-build-cache-kubernetes/ / 301
+/gradle-build-cache-kubernetes / 301
+/gradle-build-cache-monorepo/ / 301
+/gradle-build-cache-monorepo / 301
+/gradle-remote-build-cache-authentication/ / 301
+/gradle-remote-build-cache-authentication / 301
+/gradle-remote-build-cache-private-ca-https/ / 301
+/gradle-remote-build-cache-private-ca-https / 301
+/gradle-remote-cache-not-working/ / 301
+/gradle-remote-cache-not-working / 301
+/gradle-test-task-from-cache/ / 301
+/gradle-test-task-from-cache / 301
+/how-our-pipeline-maps-to-nist-and-slsa/ / 301
+/how-our-pipeline-maps-to-nist-and-slsa / 301
+/how-we-build/ / 301
+/how-we-build / 301
+/is-the-build-cache-server-healthy-what-to-alert-on/ / 301
+/is-the-build-cache-server-healthy-what-to-alert-on / 301
+/jenkins-ci-build-cache/ / 301
+/jenkins-ci-build-cache / 301
+/kotlin-android-gradle-build-cache/ / 301
+/kotlin-android-gradle-build-cache / 301
+/laptop-builds-reuse-ci-build-cache/ / 301
+/laptop-builds-reuse-ci-build-cache / 301
+/maven-build-cache-extension-multi-module/ / 301
+/maven-build-cache-extension-multi-module / 301
+/maven-build-cache-extension-not-restoring/ / 301
+/maven-build-cache-extension-not-restoring / 301
+/maven-remote-build-cache-setup/ / 301
+/maven-remote-build-cache-setup / 301
+/regulated/ / 301
+/regulated / 301
+/remote-build-cache-miss-cost/ / 301
+/remote-build-cache-miss-cost / 301
+/reset-gradle-build-cache/ / 301
+/reset-gradle-build-cache / 301
+/restart-build-cache-server-while-builds-run/ / 301
+/restart-build-cache-server-while-builds-run / 301
+/several-projects-share-one-build-cache-server/ / 301
+/several-projects-share-one-build-cache-server / 301
+/upgrade-build-cache-server/ / 301
+/upgrade-build-cache-server / 301
+/what-gradle-stores-in-build-cache/ / 301
+/what-gradle-stores-in-build-cache / 301
+/why-did-this-task-miss-the-build-cache/ / 301
+/why-did-this-task-miss-the-build-cache / 301
+
+# held/ is kept in the repository but is not published, and the site has no build step, so this is what keeps it from being served:
+# anything under /held/ goes to the home page. (Pages redirects take only 200 or 3xx, so a 404 answer is not possible here.)
+/held / 302
+
+# Pages that copied our GitHub docs are removed: each old URL redirects to the doc it copied. Two lines each: a rule with a trailing slash does not match the URL without one.
+/first-15-minutes-build-cache/ https://github.com/fosterstack/cache#quickstart-docker 301
+/first-15-minutes-build-cache https://github.com/fosterstack/cache#quickstart-docker 301
+/verify-a-release/ https://github.com/fosterstack/cache/blob/main/docs/verify-release.md 301
+/verify-a-release https://github.com/fosterstack/cache/blob/main/docs/verify-release.md 301
+/migrate-build-cache-node/ https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md 301
+/migrate-build-cache-node https://github.com/fosterstack/cache/blob/main/docs/migrate-from-bcn.md 301
+/everything-we-do-for-security/ https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md 301
+/everything-we-do-for-security https://github.com/fosterstack/cache/blob/main/docs/everything-we-do-for-security.md 301
+/security/ https://github.com/fosterstack/cache/blob/main/SECURITY.md 301
+/security https://github.com/fosterstack/cache/blob/main/SECURITY.md 301
+
+# Wildcard rules last: Pages applies static redirects before dynamic ones.
+/bcn-removed/* / 302
+/held/* / 302

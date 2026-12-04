@@ -53,7 +53,7 @@ def main():
     problems = []
     cache_links = {}
     for folder, dirs, files in os.walk(args.root):
-        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        dirs[:] = [d for d in dirs if not d.startswith(".") and not (folder == args.root and d == "held")]
         for name in files:
             if not name.endswith(".html"):
                 continue
