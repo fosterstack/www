@@ -27,7 +27,7 @@
 /changelog/ / 301
 /changelog / 301
 
-# Pages held back until they are read (kept in held/, see the README): each redirects to the home page. Two lines each: a rule with a trailing slash does not match the URL without one.
+# Removed pages that were never published: each redirects to the home page. Two lines each: a rule with a trailing slash does not match the URL without one.
 /air-gapped-build-cache-install/ / 301
 /air-gapped-build-cache-install / 301
 /build-cache-docker-compose-production/ / 301

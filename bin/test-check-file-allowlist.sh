@@ -17,13 +17,6 @@ must_fail() {  # description, paths...
 
 must_pass "a normal page"                   "gradle-build-cache-tutorial/index.html"
 must_pass "the real security.txt"           ".well-known/security.txt"
-must_pass "the timed-runs script"           "bin/bench-miss-cost.sh"
-must_pass "the server-down timed-runs script" "bin/bench-server-down.sh"
-must_fail "near-miss name of the server-down script" "bin/bench-server-down.sh.bak"
-must_pass "the android build-cache run script" "bin/bench-android.sh"
-must_fail "near-miss name of the android script" "bin/bench-android.sh.bak"
-must_pass "the GitHub Actions demo script"    "bin/demo-github-actions.sh"
-must_fail "near-miss name of the demo script" "bin/demo-github-actions.sh.bak"
 must_fail "another script in bin/"            "bin/other-script.sh"
 must_pass "the hook and the workflow"       ".githooks/pre-commit" ".github/workflows/hygiene.yml" ".github/PULL_REQUEST_TEMPLATE.md" ".gitignore"
 must_fail "a draft page under .drafts/"     ".drafts/bcn-removed/index.html"

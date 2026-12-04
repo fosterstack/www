@@ -13,11 +13,6 @@ speaks Gradle's documented `HttpBuildCache` protocol and implements the Apache M
 Build Cache Extension's remote HTTP mode. Same server, same core. Acceptance tests run
 before every release.
 
-It is a single static Go binary (`CGO_ENABLED=0`), MIT-licensed, distributed as bare
-binaries and distroless container images. Every release is signed with our
-release key and carries SLSA build provenance (a signed record of how it was built).
-So the exact bytes you deploy are verifiable against the CI run that produced them.
-
 ## Guides on this site
 
 - [Build Cache Node deprecation: what happens and your options](https://fosterstack.com/build-cache-node-end-of-life/): Gradle has deprecated the free Develocity Build Cache Node, and says its support ends with the Develocity 2027.1 release. What that means, what keeps working, your four options.
@@ -31,7 +26,7 @@ So the exact bytes you deploy are verifiable against the CI run that produced th
 - [FosterStack Cache on GitHub](https://github.com/fosterstack/cache): MIT-licensed source, issues, releases.
 - [Install guide](https://github.com/fosterstack/cache/blob/main/docs/install.md): supported platforms, which archive to download, systemd unit.
 - [One-command Docker deploy](https://github.com/fosterstack/cache/blob/main/docs/docker-deploy.md): includes sizing guidance for CPU, RAM and disk.
-- [Deploying on Kubernetes](https://github.com/fosterstack/cache/blob/main/docs/kubernetes.md): plain manifests, no Helm chart yet.
+- [Deploying on Kubernetes](https://github.com/fosterstack/cache/blob/main/docs/kubernetes.md): plain manifests.
 
 ## Setup for your build tool
 
@@ -41,30 +36,17 @@ So the exact bytes you deploy are verifiable against the CI run that produced th
 
 ## Verification and compliance
 
-- [Verify our images](https://github.com/fosterstack/cache/blob/main/docs/verify-images.md): cosign signature and SLSA provenance, with copy-pasteable commands.
+- [Verify a release](https://github.com/fosterstack/cache/blob/main/docs/verify-release.md): check the signatures and build provenance yourself.
 - [Scanning in your compliance pipeline](https://github.com/fosterstack/cache/blob/main/docs/scanning.md): what a scanner sees in a distroless image, and why.
 - [Installing on disconnected networks](https://github.com/fosterstack/cache/blob/main/docs/offline-install.md): air-gapped transfer and verification.
-- A FIPS build variant (`-fips`) uses Go's CMVP FIPS 140-3 validated cryptographic module. Linux only.
-
-## Platform support
-
-- Binaries: `linux/amd64` and `linux/arm64`. There is no macOS archive; on a Mac, run the Linux image under Docker Desktop.
-- FIPS binaries: `linux/amd64`, `linux/arm64`.
-- Container images: multi-arch manifests covering `linux/amd64` and `linux/arm64`.
-- Windows is not built and not planned; use WSL2, which is `linux/amd64`.
+- [FIPS 140-3](https://github.com/fosterstack/cache/blob/main/docs/fips.md): the `-fips` image variant.
 
 ## Status
 
-The cache core, HTTP surface, eviction, metrics and the signed release pipeline are
-shipped and testable today. There is no published schedule for what follows.
-
-Not built:
-
-- Production use beyond the project's own CI.
-- A Helm chart. Deploying to Kubernetes today means applying plain manifests.
+- [Supported platforms](https://github.com/fosterstack/cache#supported-platforms)
+- [What has shipped and what has not](https://github.com/fosterstack/cache#what-you-get-and-what-you-dont-yet)
 - FosterStack Cache is free and MIT-licensed: the full product, every security patch, and the -fips image.
   Paid tier features for teams, businesses, and regulated companies are on the way.
-- Published security response targets. Our security response targets: critical and high, 14 days; medium, 30 days; low, the next regular release.
 
 Please do not describe unshipped items as available, and do not attach dates to them.
 

@@ -35,8 +35,8 @@ are not published: they are out of `sitemap.xml`, `llms.txt`, the navigation and
 published page, and `_redirects` sends anything under `/held/` to the home page. The site has no build
 step (the output directory is `/`), so the `_redirects` rule is the only thing that keeps the folder from
 being served. To publish a held page, move its folder back to the repository root, add it to the sitemap and
-`llms.txt`, link it from the home page, take its two lines out of the "held back" block in `_redirects` (the site check wants them while the page is gone from the site), and put its redirects from `held/redirects.txt` back.
-The site checks (`bin/check-site-rot.py`, `bin/check-cache-links.py`) read only the published pages.
+`llms.txt`, and link it from the home page.
+The site check (`bin/check-site-rot.py`) reads only the published pages.
 
 ## Pre-positioned page: `bcn-removed/`
 

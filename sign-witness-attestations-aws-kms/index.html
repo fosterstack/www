@@ -107,7 +107,7 @@
     <li>Witness, the AWS CLI version 2, <code>openssl</code>, <code>jq</code> and <a href="https://github.com/sigstore/cosign">cosign</a>.</li>
     <li>About an hour, most of it spent on the AWS role.</li>
   </ul>
-  <p>The code below is from <a href="https://github.com/fosterstack/cache/tree/release/v0.3">release/v0.3 of FosterStack Cache</a>, trimmed to what you need.</p>
+  <p>The code below is from the v0.3 release of <a href="https://github.com/fosterstack/cache/tree/main">FosterStack Cache</a>, trimmed to what you need.</p>
 
   <h2 id="steps">The steps</h2>
 
@@ -190,11 +190,11 @@ aws kms sign --key-id alias/fosterstack-release-signing \
   <p><strong>Check it worked:</strong> step 8, first command.</p>
 
   <h3 id="step-8">8. Verify as a customer with no network</h3>
-  <p>Fetch the root public key and the manifest, then check the key before you trust a signature made with it (<a href="https://github.com/fosterstack/cache/blob/release/v0.3/docs/verify-key.md">Check the release key</a>):</p>
+  <p>Fetch the root public key and the manifest, then check the key before you trust a signature made with it (<a href="https://github.com/fosterstack/cache/blob/main/docs/verify-key.md">Check the release key</a>):</p>
 <pre><code>cosign verify-blob --key release-key-root.pub --signature release-key-manifest.sig \
   --insecure-ignore-tlog release-key-manifest.json
 jq -r .public_key release-key-manifest.json &gt; release.rsa.pub</code></pre>
-  <p>Run the second command only when the first prints <code>Verified OK</code>. Then check the current time against <code>valid_from</code>, <code>valid_to</code> and <code>revoked_at</code> in the manifest. Now check what you downloaded (<a href="https://github.com/fosterstack/cache/blob/release/v0.3/docs/verify-release.md">Verify a FosterStack Cache release</a>). With no network, add <code>--insecure-ignore-tlog</code> to skip the Rekor entry:</p>
+  <p>Run the second command only when the first prints <code>Verified OK</code>. Then check the current time against <code>valid_from</code>, <code>valid_to</code> and <code>revoked_at</code> in the manifest. Now check what you downloaded (<a href="https://github.com/fosterstack/cache/blob/main/docs/verify-release.md">Verify a FosterStack Cache release</a>). With no network, add <code>--insecure-ignore-tlog</code> to skip the Rekor entry:</p>
 <pre><code>cosign verify-blob --key release.rsa.pub --insecure-ignore-tlog \
   --bundle production.sbom.json.bundle production.sbom.json</code></pre>
   <p>A Witness record needs no cosign at all. Its signature is the one from step 5, so it checks with <code>openssl</code> and the public key over the same <code>pae.bin</code> you built there:</p>
@@ -221,7 +221,7 @@ jq -r .public_key release-key-manifest.json &gt; release.rsa.pub</code></pre>
       <tr><td><a href="https://doi.org/10.6028/NIST.SP.800-204D">NIST SP 800-204D (February 2024), section 5.1.1, Secure Build, page 16</a></td><td><p>“A common technique for facilitating the second task is to wrap commands from a CI tool with capabilities to gather evidence and ultimately create an evidence trail of the entire SDLC [8].”</p><p>Reference [8]: “Testify/Witness (2023) Witness - Secure Your Supply Chain.” (https://github.com/testifysec/witness/)</p></td></tr>
       <tr><td><a href="https://witness.dev">Witness</a></td><td><p>The project’s main page. Its command reference lists the Fulcio flags (<code>--signer-fulcio-url</code>) and the KMS flag (<code>--signer-kms-ref</code>) on <a href="https://github.com/in-toto/witness/blob/main/docs/commands.md">one page</a>.</p></td></tr>
       <tr><td><a href="https://witness.dev/docs/docs/signers/kms">Witness, KMS signer</a></td><td><p>“The KMS signer currently supports AWS KMS and GCP KMS.” “The URI format for AWS KMS is <code>awskms://$ENDPOINT/$KEYID</code>”</p></td></tr>
-      <tr><td><a href="https://github.com/fosterstack/cache/blob/release/v0.3/docs/verify-release.md">verify-release.md</a> and <a href="https://github.com/fosterstack/cache/blob/release/v0.3/docs/verify-key.md">verify-key.md</a></td><td><p>Our customer guides, the source of step 8.</p></td></tr>
+      <tr><td><a href="https://github.com/fosterstack/cache/blob/main/docs/verify-release.md">verify-release.md</a> and <a href="https://github.com/fosterstack/cache/blob/main/docs/verify-key.md">verify-key.md</a></td><td><p>Our customer guides, the source of step 8.</p></td></tr>
     </tbody>
   </table>
 </main>
